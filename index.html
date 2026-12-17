@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ベガスゴルフ" />
-  <title>Vegas Golf ALL-IN 得点計算アプリ</title>
+  <meta name="apple-mobile-web-app-title" content="Vegas Golf" />
+  <link rel="apple-touch-icon" href="pic/logo.png" />
+  <link rel="icon" type="image/png" href="pic/logo.png" />
+  <title>Vegas Golf</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,12 +102,14 @@
     <!-- ヘッダー -->
     <header class="bg-[#14532d] text-white sticky top-0 z-30 shadow-md" style="padding-top: var(--safe-top);">
       <div class="px-4 py-2.5 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/15 border border-white/30 text-sm font-extrabold">⛳</span>
-          <div>
-            <h1 class="text-base font-extrabold leading-tight tracking-tight">ベガスゴルフ</h1>
-            <p class="text-[10px] text-emerald-200 font-semibold tracking-wider">ALL-IN EDITION</p>
-          </div>
+        <div class="flex items-center gap-2.5">
+          <img
+            src="pic/logo.png"
+            alt="Vegas Golf"
+            class="h-8 w-auto max-w-[96px] object-contain rounded-md shrink-0"
+            onerror="const alts=['pic/Logo.png','pic/LOGO.png'];const idx=Number(this.dataset.altIdx||0);if(idx<alts.length){this.dataset.altIdx=idx+1;this.src=alts[idx];}else{this.onerror=null;this.src='https://placehold.co/64x64/14532d/ffffff?text=VG';}"
+          />
+          <h1 class="text-lg font-extrabold leading-tight tracking-tight">Vegas Golf</h1>
         </div>
         <div class="flex items-center gap-1.5">
           <button id="btn-blind-draw" onclick="openBlindDrawModal()" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-extrabold shadow-sm transition flex items-center gap-1">
@@ -220,46 +224,6 @@
 
       <!-- ==================== TAB 3: 設定・チップ ==================== -->
       <section id="tab-settings" class="hidden space-y-4">
-        <!-- チップ画像設定（GitHub chipsフォルダ自動読込 ＆ 手動写真選択） -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-slate-900">🖼️ チップ画像設定</h2>
-            <span id="chip-photo-status" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">確認中...</span>
-          </div>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            GitHubの <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">chips</code> フォルダ内の画像を自動で読み込みます。端末の写真から手動で設定する場合は「写真を選ぶ」を使用してください。
-          </p>
-          <!-- 設定画面専用のファイル選択入力 -->
-          <input id="chip-sheet-input" type="file" accept="image/*" class="hidden" onchange="handleChipSheetFile(event)" />
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="reloadChipsFolder(true)" class="min-h-[44px] px-3 rounded-xl bg-[#14532d] hover:bg-[#0f3f22] active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
-              🔄 chipsを再読込
-            </button>
-            <button onclick="triggerChipSheetInput()" class="min-h-[44px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 border border-slate-300 text-xs font-extrabold transition">
-              📷 写真を選ぶ
-            </button>
-          </div>
-          <div id="manual-photo-actions" class="hidden flex gap-2">
-            <button id="btn-export-chip-zip" onclick="openZipExportModal()" class="flex-1 min-h-[40px] px-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 text-xs font-extrabold shadow-sm transition">
-              📦 切り出しPNGをZIP保存
-            </button>
-            <button id="btn-clear-chip-photos" onclick="confirmClearChipPhotos()" class="min-h-[40px] px-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold active:scale-95 transition">
-              手動写真を削除
-            </button>
-          </div>
-          <div id="chip-photo-preview-grid" class="hidden pt-1 grid grid-cols-7 gap-1.5 justify-items-center">
-            <!-- 読込済みチップのプレビュー -->
-          </div>
-          <details class="pt-1 border-t border-slate-100">
-            <summary class="text-xs font-extrabold text-slate-700 cursor-pointer py-1">
-              📄 chipsフォルダの読込状況（26枚）
-            </summary>
-            <div id="chip-filename-list" class="mt-2 max-h-56 overflow-y-auto divide-y divide-slate-100 text-[11px] border border-slate-200 rounded-xl px-2.5 bg-slate-50">
-              <!-- JSで動的生成 -->
-            </div>
-          </details>
-        </div>
-
         <!-- プレーヤー設定 -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
           <div class="flex items-center justify-between">
@@ -345,10 +309,50 @@
         </div>
 
         <!-- データ初期化 -->
-        <div class="pt-2 pb-4">
+        <div class="pt-2">
           <button onclick="confirmFullReset()" class="w-full min-h-[46px] rounded-xl bg-red-50 hover:bg-red-100 border border-red-300 text-red-700 font-extrabold text-sm active:scale-[0.99] transition">
             ⚠️ すべてのデータを初期化（リセット）
           </button>
+        </div>
+
+        <!-- チップ画像設定（GitHub chipsフォルダ自動読込 ＆ 手動写真選択） -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3 mb-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900">🖼️ チップ画像設定</h2>
+            <span id="chip-photo-status" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0">確認中...</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            GitHubの <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">chips</code> フォルダ内の画像を自動で読み込みます（カスタムチップも英語名と同名の画像をGitHubに置けば反映されます）。※「写真を選ぶ」は操作中の端末内のみへの保存です。
+          </p>
+          <!-- 設定画面専用のファイル選択入力 -->
+          <input id="chip-sheet-input" type="file" accept="image/*" class="hidden" onchange="handleChipSheetFile(event)" />
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="reloadChipsFolder(true)" class="min-h-[44px] px-3 rounded-xl bg-[#14532d] hover:bg-[#0f3f22] active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition">
+              🔄 chipsを再読込
+            </button>
+            <button onclick="triggerChipSheetInput()" class="min-h-[44px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 border border-slate-300 text-xs font-extrabold transition">
+              📷 写真を選ぶ
+            </button>
+          </div>
+          <div id="manual-photo-actions" class="hidden flex gap-2">
+            <button id="btn-export-chip-zip" onclick="openZipExportModal()" class="flex-1 min-h-[40px] px-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 text-xs font-extrabold shadow-sm transition">
+              📦 切り出しPNGをZIP保存
+            </button>
+            <button id="btn-clear-chip-photos" onclick="confirmClearChipPhotos()" class="min-h-[40px] px-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold active:scale-95 transition">
+              手動写真を削除
+            </button>
+          </div>
+          <div id="chip-photo-preview-grid" class="hidden pt-1 grid grid-cols-7 gap-1.5 justify-items-center">
+            <!-- 読込済みチップのプレビュー -->
+          </div>
+          <details class="pt-1 border-t border-slate-100">
+            <summary class="text-xs font-extrabold text-slate-700 cursor-pointer py-1">
+              📄 chipsフォルダの読込状況（26枚）
+            </summary>
+            <div id="chip-filename-list" class="mt-2 max-h-56 overflow-y-auto divide-y divide-slate-100 text-[11px] border border-slate-200 rounded-xl px-2.5 bg-slate-50">
+              <!-- JSで動的生成 -->
+            </div>
+          </details>
         </div>
       </section>
     </main>
@@ -489,7 +493,7 @@
     const CHIP_IMAGES_KEY = 'vegas_golf_chip_imgs_v2';
     const REPO_CHIP_MAP_KEY = 'vegas_golf_repo_chip_map_v1';
 
-    // chips/ フォルダ内のファイル名柔軟マッチング用エイリアス（英語・略称・大文字小文字・日本語すべて対応）
+    // chips/ フォルダ内のファイル名柔軟マッチング用エイリアス
     const CHIP_FILENAME_ALIASES = {
       longdrive:   ['longestdrive', 'longdrive', 'ドラコン'],
       birdie:      ['birdie', 'バーディー', 'バーディ'],
@@ -552,7 +556,7 @@
       { id: 'frustration', row: 5, col: 2, fileEn: 'Frustration',     fileJa: '暴言・キレる' }
     ];
 
-    // 写真未読込時でも実物チップの配色・モチーフを再現するビジュアル定義
+    // 画像未検出時のフォールバック用ビジュアル定義
     const CHIP_VISUALS = {
       longdrive:   { rim: '#b91c1c', bg: '#bae6fd', label: 'DRIVE', icon: '✈️' },
       birdie:      { rim: '#dc2626', bg: '#dc2626', label: 'BIRDIE', icon: '🐦' },
@@ -587,36 +591,36 @@
 
     const DEFAULT_CHIPS = [
       // === 写真の標準オールイン26枚 ===
-      { id: 'longdrive',   en: 'Longest Drive',   ja: 'ドラコン',           category: 'positive', multiplier: 1, desc: 'パー5でフェアウェイを捉え最長飛距離を出す', defaultEnabled: true },
-      { id: 'birdie',      en: 'Birdie',          ja: 'バーディー',         category: 'positive', multiplier: 1, desc: 'パーより1打少なく上がる', defaultEnabled: true },
-      { id: '1putt',       en: '1 Putt',          ja: '1パット',           category: 'positive', multiplier: 1, desc: 'グリーン上から1パットでカップイン', defaultEnabled: true },
-      { id: '3pars',       en: '3 Pars in a Row', ja: '3連続パー',         category: 'positive', multiplier: 1, desc: '3ホール連続でパーをセーブする', defaultEnabled: true },
-      { id: 'eagle',       en: 'Eagle',           ja: 'イーグル',           category: 'positive', multiplier: 2, desc: 'パーより2打少なく上がる（2アンダー）', defaultEnabled: true },
-      { id: 'partee',      en: 'Par Tee',         ja: 'パー・ティー',       category: 'positive', multiplier: 1, desc: '組内で最後にパーを取る（バーディー以上除く）', defaultEnabled: true },
-      { id: 'lowest',      en: 'Lowest Score',    ja: 'ローエスト',         category: 'positive', multiplier: 3, desc: 'そのホールで組内ベストスコアを出す', defaultEnabled: true },
-      { id: 'sandy',       en: 'Sandy',           ja: '砂イチ',             category: 'positive', multiplier: 1, desc: 'バンカーから1打で出し1パットで上がる', defaultEnabled: true },
-      { id: 'gir',         en: 'G.I.R.',          ja: 'パーオン',           category: 'positive', multiplier: 1, desc: '規定打数（パーマイナス2打）以内でグリーンに乗せる', defaultEnabled: true },
-      { id: 'wildcard',    en: 'Wild Card',       ja: 'ワイルドカード',     category: 'positive', multiplier: 1, desc: 'スタート前にプラス／マイナスと条件を自由に設定', defaultEnabled: true, isWild: true },
-      { id: 'skull',       en: 'Skull',           ja: 'スカル（トップ）',   category: 'negative', multiplier: 1, desc: 'ボールの頭を叩くトップのミスショットを打つ', defaultEnabled: true },
-      { id: 'yousuck',     en: 'You Suck',        ja: 'ユー・サック',       category: 'negative', multiplier: 3, desc: '3連続ハザードなど壊滅的なミスをやらかす', defaultEnabled: true },
-      { id: 'highest',     en: 'Highest Score',   ja: 'ハイエスト',         category: 'negative', multiplier: 1, desc: 'そのホールで組内ワーストスコアを出す', defaultEnabled: true },
-      { id: 'beer',        en: 'Beer!',           ja: 'ビール',             category: 'negative', multiplier: 0, desc: 'パー3で最も悪いティーショット（茶屋・昼食でドリンク役）', defaultEnabled: true, isEvent: true },
-      { id: 'manmade',     en: 'Man Made',        ja: '人工物',             category: 'negative', multiplier: 1, desc: 'カート道・柵・スプリンクラー・建物等に当てる', defaultEnabled: true },
-      { id: 'puttoff',     en: 'Putt Off',        ja: 'パットオフ',         category: 'negative', multiplier: 1, desc: 'パットを打ってグリーン外へこぼしてしまう', defaultEnabled: true },
-      { id: 'gravedigger', en: 'Grave Digger',    ja: '墓掘り人',           category: 'negative', multiplier: 1, desc: 'バンカーから1回で出せず2打以上かかる', defaultEnabled: true },
-      { id: '3putt',       en: '3 Putt',          ja: '3パット',           category: 'negative', multiplier: 1, desc: 'グリーン上で3パット以上打つ', defaultEnabled: true },
-      { id: 'eight',       en: '8-Ball',          ja: 'エイト（8打以上）', category: 'negative', multiplier: 1, desc: '1ホールで8打以上を叩く', defaultEnabled: true },
-      { id: 'sand',        en: 'Sand',            ja: 'バンカー',           category: 'negative', multiplier: 1, desc: 'ボールをバンカーに入れる', defaultEnabled: true },
-      { id: 'trees',       en: 'Trees',           ja: '木',                 category: 'negative', multiplier: 1, desc: 'ボールを木に当てる', defaultEnabled: true },
-      { id: 'seven',       en: 'Seven',           ja: 'セブン（7打）',     category: 'negative', multiplier: 1, desc: '1ホールでちょうど7打を叩く', defaultEnabled: true },
-      { id: 'water',       en: 'Water',           ja: '池',                 category: 'negative', multiplier: 1, desc: 'ボールを池（ウォーターハザード）に入れる', defaultEnabled: true },
-      { id: 'ob',          en: 'Out of Bounds',   ja: 'OB',                 category: 'negative', multiplier: 1, desc: 'OBを打つ', defaultEnabled: true },
-      { id: 'lost',        en: 'Lost Ball',       ja: 'ロストボール',       category: 'negative', multiplier: 1, desc: 'ボールを紛失する', defaultEnabled: true },
-      { id: 'frustration', en: 'Frustration',     ja: '暴言・キレる',       category: 'negative', multiplier: 1, desc: '大声で暴言を吐いたりクラブを地面に叩きつける', defaultEnabled: true },
+      { id: 'longdrive',   en: 'Longest Drive',      ja: 'ドラコン',           category: 'positive', multiplier: 1, desc: 'パー5でフェアウェイを捉え最長飛距離を出す', defaultEnabled: true },
+      { id: 'birdie',      en: 'Birdie',             ja: 'バーディー',         category: 'positive', multiplier: 1, desc: 'パーより1打少なく上がる', defaultEnabled: true },
+      { id: '1putt',       en: '1 Putt',             ja: '1パット',           category: 'positive', multiplier: 1, desc: 'グリーン上から1パットでカップイン', defaultEnabled: true },
+      { id: '3pars',       en: '3 Pars in a Row',    ja: '3連続パー',         category: 'positive', multiplier: 1, desc: '3ホール連続でパーをセーブする', defaultEnabled: true },
+      { id: 'eagle',       en: 'Eagle',              ja: 'イーグル',           category: 'positive', multiplier: 2, desc: 'パーより2打少なく上がる（2アンダー）', defaultEnabled: true },
+      { id: 'partee',      en: 'Par Tee',            ja: 'パー・ティー',       category: 'positive', multiplier: 1, desc: '組内で最後にパーを取る（バーディー以上除く）', defaultEnabled: true },
+      { id: 'lowest',      en: 'Lowest Score',       ja: 'ローエスト',         category: 'positive', multiplier: 3, desc: 'そのホールで組内ベストスコアを出す', defaultEnabled: true },
+      { id: 'sandy',       en: 'Sandy',              ja: '砂イチ',             category: 'positive', multiplier: 1, desc: 'バンカーから1打で出し1パットで上がる', defaultEnabled: true },
+      { id: 'gir',         en: 'G.I.R.',             ja: 'パーオン',           category: 'positive', multiplier: 1, desc: '規定打数（パーマイナス2打）以内でグリーンに乗せる', defaultEnabled: true },
+      { id: 'wildcard',    en: 'Wild Card',          ja: 'ワイルドカード',     category: 'positive', multiplier: 1, desc: 'スタート前にプラス／マイナスと条件を自由に設定', defaultEnabled: true, isWild: true },
+      { id: 'skull',       en: 'Skull',              ja: 'スカル（トップ）',   category: 'negative', multiplier: 1, desc: 'ボールの頭を叩くトップのミスショットを打つ', defaultEnabled: true },
+      { id: 'yousuck',     en: 'You Suck',           ja: 'ユー・サック',       category: 'negative', multiplier: 3, desc: '3連続ハザードなど壊滅的なミスをやらかす', defaultEnabled: true },
+      { id: 'highest',     en: 'Highest Score',      ja: 'ハイエスト',         category: 'negative', multiplier: 1, desc: 'そのホールで組内ワーストスコアを出す', defaultEnabled: true },
+      { id: 'beer',        en: 'Beer!',              ja: 'ビール',             category: 'negative', multiplier: 0, desc: 'パー3で最も悪いティーショット（茶屋・昼食でドリンク役）', defaultEnabled: true, isEvent: true },
+      { id: 'manmade',     en: 'Man Made',           ja: '人工物',             category: 'negative', multiplier: 1, desc: 'カート道・柵・スプリンクラー・建物等に当てる', defaultEnabled: true },
+      { id: 'puttoff',     en: 'Putt Off',           ja: 'パットオフ',         category: 'negative', multiplier: 1, desc: 'パットを打ってグリーン外へこぼしてしまう', defaultEnabled: true },
+      { id: 'gravedigger', en: 'Grave Digger',       ja: '墓掘り人',           category: 'negative', multiplier: 1, desc: 'バンカーから1回で出せず2打以上かかる', defaultEnabled: true },
+      { id: '3putt',       en: '3 Putt',             ja: '3パット',           category: 'negative', multiplier: 1, desc: 'グリーン上で3パット以上打つ', defaultEnabled: true },
+      { id: 'eight',       en: '8-Ball',             ja: 'エイト（8打以上）', category: 'negative', multiplier: 1, desc: '1ホールで8打以上を叩く', defaultEnabled: true },
+      { id: 'sand',        en: 'Sand',               ja: 'バンカー',           category: 'negative', multiplier: 1, desc: 'ボールをバンカーに入れる', defaultEnabled: true },
+      { id: 'trees',       en: 'Trees',              ja: '木',                 category: 'negative', multiplier: 1, desc: 'ボールを木に当てる', defaultEnabled: true },
+      { id: 'seven',       en: 'Seven',              ja: 'セブン（7打）',     category: 'negative', multiplier: 1, desc: '1ホールでちょうど7打を叩く', defaultEnabled: true },
+      { id: 'water',       en: 'Water',              ja: '池',                 category: 'negative', multiplier: 1, desc: 'ボールを池（ウォーターハザード）に入れる', defaultEnabled: true },
+      { id: 'ob',          en: 'Out of Bounds',      ja: 'OB',                 category: 'negative', multiplier: 1, desc: 'OBを打つ', defaultEnabled: true },
+      { id: 'lost',        en: 'Lost Ball',          ja: 'ロストボール',       category: 'negative', multiplier: 1, desc: 'ボールを紛失する', defaultEnabled: true },
+      { id: 'frustration', en: 'Frustration',        ja: '暴言・キレる',       category: 'negative', multiplier: 1, desc: '大声で暴言を吐いたりクラブを地面に叩きつける', defaultEnabled: true },
       // === 追加・ロット別ボーナスチップ3種 ===
-      { id: 'ctp',         en: 'Closest to the Pin', ja: 'ニアピン',        category: 'positive', multiplier: 1, desc: 'パー3でグリーンオンし最もピンに寄せる', defaultEnabled: false },
-      { id: 'chipin',      en: 'Chip In',         ja: 'チップイン',         category: 'positive', multiplier: 2, desc: 'グリーン外から直接カップインさせる', defaultEnabled: false },
-      { id: 'wormburner',  en: 'Worm Burner',     ja: '地這い球',           category: 'negative', multiplier: 1, desc: '球が上がらず地面スレスレを転がるミスを打つ', defaultEnabled: false }
+      { id: 'ctp',         en: 'Closest to the Pin', ja: 'ニアピン',           category: 'positive', multiplier: 1, desc: 'パー3でグリーンオンし最もピンに寄せる', defaultEnabled: false },
+      { id: 'chipin',      en: 'Chip In',            ja: 'チップイン',         category: 'positive', multiplier: 2, desc: 'グリーン外から直接カップインさせる', defaultEnabled: false },
+      { id: 'wormburner',  en: 'Worm Burner',        ja: '地這い球',           category: 'negative', multiplier: 1, desc: '球が上がらず地面スレスレを転がるミスを打つ', defaultEnabled: false }
     ];
 
     const PRESETS = {
@@ -665,7 +669,6 @@
         if (!parsed || !Array.isArray(parsed.players) || !Array.isArray(parsed.chips)) {
           return createInitialState();
         }
-        // 既存データの表記マイグレーション（記号文字化け修正＆不足チップ補完）
         const defaultMap = {};
         DEFAULT_CHIPS.forEach(dc => { defaultMap[dc.id] = dc; });
         parsed.chips.forEach(c => {
@@ -742,10 +745,20 @@
     let settleView = 'current';
     let activeAssignChipId = null;
     let confirmCallback = null;
+    let toastTimer = null;
 
     // =========================================================================
-    // 3. チップアイコン描画・スコア＆最小精算計算ロジック
+    // 3. 汎用ヘルパー・アイコン描画・スコア計算
     // =========================================================================
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function formatChipLabel(chip, sep = '　') {
       return chip.en ? `${chip.en}${sep}${chip.ja}` : chip.ja;
     }
@@ -758,7 +771,7 @@
       const sizeClass = size === 'lg' ? 'casino-chip-lg' : (size === 'sm' ? 'casino-chip-sm' : (size === 'xs' ? 'casino-chip-xs' : ''));
       const imgSrc = getChipImageSrc(chip.id);
       if (imgSrc) {
-        return `<div class="casino-chip ${sizeClass}"><img src="${imgSrc}" alt="${escapeHtml(chip.en)}" loading="lazy" /></div>`;
+        return `<div class="casino-chip ${sizeClass}"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(chip.en)}" loading="lazy" /></div>`;
       }
       const vis = CHIP_VISUALS[chip.id] || {
         rim: chip.category === 'positive' ? '#dc2626' : '#1e3a8a',
@@ -815,7 +828,6 @@
         totalNet += st.netChips;
       });
 
-      // 公式ルール：自分の正味枚数×参加人数 − 全員の正味枚数合計（全員の収支合計は常に0）
       state.players.forEach(p => {
         const st = stats[p.id];
         st.finalPoints = st.netChips * nPlayers - totalNet;
@@ -835,7 +847,8 @@
         .sort((a, b) => b.amount - a.amount);
 
       const transfers = [];
-      let i = 0, j = 0;
+      let i = 0;
+      let j = 0;
       while (i < debtors.length && j < creditors.length) {
         const pay = Math.min(debtors[i].amount, creditors[j].amount);
         if (pay > 0) {
@@ -863,6 +876,72 @@
       return `±0${label}`;
     }
 
+    // =========================================================================
+    // 4. 高精度チップ自動切り出し（設定画面「写真を選ぶ」用）
+    // =========================================================================
+    function solve3x3(A, B) {
+      const m = [
+        [A[0][0], A[0][1], A[0][2], B[0]],
+        [A[1][0], A[1][1], A[1][2], B[1]],
+        [A[2][0], A[2][1], A[2][2], B[2]]
+      ];
+      for (let i = 0; i < 3; i++) {
+        let maxRow = i;
+        for (let k = i + 1; k < 3; k++) {
+          if (Math.abs(m[k][i]) > Math.abs(m[maxRow][i])) maxRow = k;
+        }
+        const tmp = m[i];
+        m[i] = m[maxRow];
+        m[maxRow] = tmp;
+        if (Math.abs(m[i][i]) < 1e-9) return null;
+        for (let k = i + 1; k < 3; k++) {
+          const f = m[k][i] / m[i][i];
+          for (let j = i; j < 4; j++) m[k][j] -= f * m[i][j];
+        }
+      }
+      const x = [0, 0, 0];
+      for (let i = 2; i >= 0; i--) {
+        let s = m[i][3];
+        for (let j = i + 1; j < 3; j++) s -= m[i][j] * x[j];
+        x[i] = s / m[i][i];
+      }
+      return x;
+    }
+
+    function fitCircleKasa(points) {
+      if (!points || points.length < 8) return null;
+      let sxx = 0, syy = 0, sxy = 0, sx = 0, sy = 0;
+      let sxz = 0, syz = 0, sz = 0;
+      const n = points.length;
+      for (let i = 0; i < n; i++) {
+        const x = points[i][0];
+        const y = points[i][1];
+        const z = x * x + y * y;
+        sxx += x * x;
+        syy += y * y;
+        sxy += x * y;
+        sx += x;
+        sy += y;
+        sxz += x * z;
+        syz += y * z;
+        sz += z;
+      }
+      const sol = solve3x3(
+        [
+          [sxx, sxy, sx],
+          [sxy, syy, sy],
+          [sx,  sy,  n]
+        ],
+        [sxz, syz, sz]
+      );
+      if (!sol) return null;
+      const cx = sol[0] / 2;
+      const cy = sol[1] / 2;
+      const rSq = sol[2] + cx * cx + cy * cy;
+      if (rSq <= 0) return null;
+      return { cx, cy, r: Math.sqrt(rSq) };
+    }
+
     function triggerChipSheetInput() {
       const inp = document.getElementById('chip-sheet-input');
       if (!inp) return;
@@ -877,10 +956,10 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const ok = extractChipsFromSheetImage(img, true);
+          const ok = extractChipsFromSheetImage(img);
           if (ok) {
             renderAll();
-            showToast('選択した写真からチップ画像を反映しました');
+            showToast('写真から高精度でチップを切り出して端末に保存しました');
           }
         };
         img.onerror = () => showToast('画像の読み込みに失敗しました');
@@ -889,416 +968,512 @@
       reader.readAsDataURL(file);
     }
 
-    /**
-     * 3×3連立一次方程式ソルバー（Kåsa法による外周円フィッティング用）
-     */
-    function solveLinear3x3(M, Y) {
-      const A = [
-        [M[0][0], M[0][1], M[0][2], Y[0]],
-        [M[1][0], M[1][1], M[1][2], Y[1]],
-        [M[2][0], M[2][1], M[2][2], Y[2]]
-      ];
-      for (let col = 0; col < 3; col++) {
-        let pivot = col;
-        for (let row = col + 1; row < 3; row++) {
-          if (Math.abs(A[row][col]) > Math.abs(A[pivot][col])) pivot = row;
-        }
-        if (Math.abs(A[pivot][col]) < 1e-9) return null;
-        if (pivot !== col) {
-          const tmp = A[col]; A[col] = A[pivot]; A[pivot] = tmp;
-        }
-        const div = A[col][col];
-        for (let j = col; j < 4; j++) A[col][j] /= div;
-        for (let row = 0; row < 3; row++) {
-          if (row !== col) {
-            const factor = A[row][col];
-            for (let j = col; j < 4; j++) A[row][j] -= factor * A[col][j];
+    function extractChipsFromSheetImage(img) {
+      try {
+        const W = img.naturalWidth || img.width;
+        const H = img.naturalHeight || img.height;
+        if (!W || !H) return false;
+
+        const srcCanvas = document.createElement('canvas');
+        srcCanvas.width = W;
+        srcCanvas.height = H;
+        const sctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+        sctx.drawImage(img, 0, 0);
+        const imgData = sctx.getImageData(0, 0, W, H).data;
+
+        // 四隅近辺から背景基準色を推定
+        let bgR = 250, bgG = 250, bgB = 250;
+        const bgSamples = [[2, 2], [W - 3, 2], [2, H - 3], [Math.floor(W * 0.1), H - 3]];
+        let sr = 0, sg = 0, sb = 0, sc = 0;
+        bgSamples.forEach(([sx, sy]) => {
+          if (sx >= 0 && sx < W && sy >= 0 && sy < H) {
+            const idx = (sy * W + sx) * 4;
+            if (imgData[idx + 3] > 200 && imgData[idx] > 215 && imgData[idx + 1] > 215 && imgData[idx + 2] > 215) {
+              sr += imgData[idx];
+              sg += imgData[idx + 1];
+              sb += imgData[idx + 2];
+              sc++;
+            }
           }
+        });
+        if (sc > 0) {
+          bgR = sr / sc;
+          bgG = sg / sc;
+          bgB = sb / sc;
         }
+
+        const isForeground = (px, py) => {
+          const idx = (py * W + px) * 4;
+          const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2], a = imgData[idx + 3];
+          if (a < 50) return false;
+          const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+          return diff > 38 && !(r > 242 && g > 242 && b > 242);
+        };
+
+        const cellW = W / 5;
+        const cellH = H / 6;
+        const newSmallMap = {};
+        const newHighRes = {};
+
+        PHOTO_SHEET_GRID.forEach(item => {
+          const x0 = Math.max(0, Math.floor(item.col * cellW));
+          const y0 = Math.max(0, Math.floor(item.row * cellH));
+          const x1 = Math.min(W - 1, Math.ceil((item.col + 1) * cellW));
+          const y1 = Math.min(H - 1, Math.ceil((item.row + 1) * cellH));
+
+          const padX = Math.floor(cellW * 0.02);
+          const padY = Math.floor(cellH * 0.02);
+          const boundaryPts = [];
+
+          // 水平スキャンで左右外周エッジを収集
+          for (let y = y0 + padY; y <= y1 - padY; y += 2) {
+            let leftX = -1, rightX = -1;
+            for (let x = x0 + padX; x <= x1 - padX; x++) {
+              if (isForeground(x, y)) { leftX = x; break; }
+            }
+            for (let x = x1 - padX; x >= x0 + padX; x--) {
+              if (isForeground(x, y)) { rightX = x; break; }
+            }
+            if (leftX !== -1 && rightX !== -1 && (rightX - leftX) > cellW * 0.25) {
+              boundaryPts.push([leftX, y]);
+              boundaryPts.push([rightX, y]);
+            }
+          }
+
+          // 垂直スキャンで上下外周エッジを収集
+          for (let x = x0 + padX; x <= x1 - padX; x += 2) {
+            let topY = -1, botY = -1;
+            for (let y = y0 + padY; y <= y1 - padY; y++) {
+              if (isForeground(x, y)) { topY = y; break; }
+            }
+            for (let y = y1 - padY; y >= y0 + padY; y--) {
+              if (isForeground(x, y)) { botY = y; break; }
+            }
+            if (topY !== -1 && botY !== -1 && (botY - topY) > cellH * 0.25) {
+              boundaryPts.push([x, topY]);
+              boundaryPts.push([x, botY]);
+            }
+          }
+
+          let cx = (x0 + x1) / 2;
+          let cy = (y0 + y1) / 2;
+          let radius = Math.min(cellW, cellH) * 0.45;
+
+          // Kåsa法による2段階外周円フィッティング（影や外れ値を除去）
+          let fit = fitCircleKasa(boundaryPts);
+          if (fit && fit.r > Math.min(cellW, cellH) * 0.28 && fit.r < Math.max(cellW, cellH) * 0.55) {
+            const inliers = boundaryPts.filter(([px, py]) => {
+              const d = Math.hypot(px - fit.cx, py - fit.cy);
+              return Math.abs(d - fit.r) <= fit.r * 0.08;
+            });
+            const refined = fitCircleKasa(inliers.length >= 12 ? inliers : boundaryPts);
+            if (refined && refined.r > Math.min(cellW, cellH) * 0.28 && refined.r < Math.max(cellW, cellH) * 0.55) {
+              cx = refined.cx;
+              cy = refined.cy;
+              radius = refined.r * 0.995;
+            }
+          }
+
+          const renderCropped = (size, mime, quality) => {
+            const cv = document.createElement('canvas');
+            cv.width = size;
+            cv.height = size;
+            const ctx = cv.getContext('2d');
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(srcCanvas, cx - radius, cy - radius, radius * 2, radius * 2, 0, 0, size, size);
+            return quality ? cv.toDataURL(mime, quality) : cv.toDataURL(mime);
+          };
+
+          const hiPng = renderCropped(300, 'image/png');
+          const smWebp = renderCropped(108, 'image/webp', 0.88);
+          newHighRes[item.id] = hiPng;
+          newSmallMap[item.id] = smWebp;
+          if (Array.isArray(item.shareWith)) {
+            item.shareWith.forEach(sid => {
+              newHighRes[sid] = hiPng;
+              newSmallMap[sid] = smWebp;
+            });
+          }
+        });
+
+        sessionHighResPngs = newHighRes;
+        saveChipImages(newSmallMap);
+        return true;
+      } catch (err) {
+        console.error('Chip sheet extract error:', err);
+        return false;
       }
-      return [A[0][3], A[1][3], A[2][3]];
     }
 
-    /**
-     * GitHubの chips/ フォルダに保存された個別チップ画像を自動検出して読み込む
-     */
-    let repoRenderTimer = null;
-    function scheduleRepoRender() {
-      clearTimeout(repoRenderTimer);
-      repoRenderTimer = setTimeout(() => {
-        renderAll();
-      }, 60);
+    // =========================================================================
+    // 5. GitHub「chips」フォルダからの自動画像読込
+    // =========================================================================
+    function normalizeChipKey(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/^.*[\\/]/, '')
+        .replace(/\.(png|jpe?g|webp|gif|svg)$/i, '')
+        .normalize('NFKC')
+        .toLowerCase()
+        .replace(/[\s\-_.'!@#$%^&*?()（）・／/]+/g, '');
+    }
+
+    function matchFilenameToChipId(filename) {
+      const base = String(filename || '').replace(/^.*[\\/]/, '');
+      if (!/\.(png|jpe?g|webp|gif|svg)$/i.test(base)) return null;
+      const key = normalizeChipKey(base);
+      if (!key) return null;
+
+      for (const [chipId, aliases] of Object.entries(CHIP_FILENAME_ALIASES)) {
+        if (aliases.includes(key)) return chipId;
+      }
+      if (state && Array.isArray(state.chips)) {
+        const customHit = state.chips.find(c =>
+          normalizeChipKey(c.en) === key ||
+          normalizeChipKey(c.ja) === key ||
+          normalizeChipKey(c.id) === key
+        );
+        if (customHit) return customHit.id;
+      }
+      return null;
     }
 
     function loadCachedRepoChipMap() {
       try {
         const raw = localStorage.getItem(REPO_CHIP_MAP_KEY);
-        if (!raw) return;
+        if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.path === location.pathname && parsed.urls) {
-          repoChipUrls = { ...parsed.urls };
-          repoChipMatchedLabels = { ...(parsed.labels || {}) };
-        }
-      } catch (e) {}
-    }
-
-    function saveCachedRepoChipMap(cleanUrlsMap, labelsMap) {
-      try {
-        localStorage.setItem(REPO_CHIP_MAP_KEY, JSON.stringify({
-          path: location.pathname,
-          urls: cleanUrlsMap,
-          labels: labelsMap
-        }));
-      } catch (e) {}
-    }
-
-    function normalizeChipKey(str) {
-      return String(str || '')
-        .normalize('NFKC')
-        .toLowerCase()
-        .replace(/[\s_\-\.!?'",%$*#@&・（）()]+/g, '');
-    }
-
-    function matchFilenameToChipId(filename, pureNumberMode = false) {
-      const base = filename.replace(/\.(png|jpe?g|webp|gif|svg)$/i, '').trim();
-      if (!base) return null;
-
-      // 連番ファイル（1.png〜26.png）で保存されている場合の対応
-      if (pureNumberMode) {
-        const num = Number(base);
-        if (Number.isInteger(num) && num >= 1 && num <= PHOTO_SHEET_GRID.length) {
-          return PHOTO_SHEET_GRID[num - 1].id;
-        }
-      }
-
-      // 記号のみのファイル名（%$*#?!.png 等）は Frustration に割り当て
-      if (/^[%$*#?!@&~^+=<>]+$/.test(base)) {
-        return 'frustration';
-      }
-
-      const tryKey = (key) => {
-        if (!key) return null;
-        for (const [chipId, aliases] of Object.entries(CHIP_FILENAME_ALIASES)) {
-          if (aliases.includes(key)) return chipId;
-        }
+        if (parsed && typeof parsed.urls === 'object') return parsed;
         return null;
-      };
-
-      // 1. そのまま正規化して照合（"1 Putt" -> "1putt", "G.I.R." -> "gir", "BEER!" -> "beer" 等）
-      const directHit = tryKey(normalizeChipKey(base));
-      if (directHit) return directHit;
-
-      // 2. 先頭に連番プレフィックス（"01_Longest Drive" 等）が付いている場合も照合
-      const stripped = base.replace(/^\d+[\s_\-\.]+/, '');
-      if (stripped !== base) {
-        const strippedHit = tryKey(normalizeChipKey(stripped));
-        if (strippedHit) return strippedHit;
+      } catch (e) {
+        return null;
       }
-
-      return null;
     }
 
-    function verifyImageUrl(url) {
-      return new Promise(resolve => {
-        const im = new Image();
-        im.onload = () => resolve(true);
-        im.onerror = () => resolve(false);
-        im.src = url;
+    function saveCachedRepoChipMap(urls, labels) {
+      try {
+        localStorage.setItem(REPO_CHIP_MAP_KEY, JSON.stringify({ urls, labels, ts: Date.now() }));
+      } catch (e) {
+        // ignore quota errors
+      }
+    }
+
+    function probeImageUrl(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) { settled = true; resolve(false); }
+        }, 4500);
+        img.onload = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve((img.naturalWidth || img.width) > 0);
+          }
+        };
+        img.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(false);
+          }
+        };
+        img.src = url;
       });
     }
 
-    /**
-     * GitHub Pages環境（*.github.io）では Contents API で chips/ 内の実ファイル一覧を取得して完全一致読込
-     */
-    async function discoverChipsViaGitHubApi(forceRefresh = false) {
-      if (!location.hostname.endsWith('.github.io')) return false;
+    async function tryLoadViaGitHubApi(forceRefresh = false) {
       try {
-        const owner = location.hostname.split('.')[0];
-        const rawParts = location.pathname.split('/').filter(Boolean);
-        if (rawParts.length > 0 && /\.html?$/i.test(rawParts[rawParts.length - 1])) {
-          rawParts.pop();
-        }
-        let repo = `${owner}.github.io`;
-        let subPath = '';
-        if (rawParts.length > 0) {
-          repo = rawParts[0];
-          subPath = rawParts.slice(1).join('/');
-        }
+        const host = window.location.hostname || '';
+        if (!host.endsWith('.github.io')) return false;
+        const owner = host.split('.')[0];
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        if (!owner || pathParts.length === 0) return false;
+        const repo = pathParts[0];
 
-        const apiRoot = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents`;
-        const fetchOpts = forceRefresh ? { cache: 'no-cache' } : {};
-
-        let folderRelName = 'chips';
-        let res = await fetch(`${apiRoot}/${subPath ? subPath + '/chips' : 'chips'}`, fetchOpts);
-
-        // 大文字小文字違い（Chips 等）のフォルダ名にも対応
-        if (res.status === 404) {
-          const parentRes = await fetch(subPath ? `${apiRoot}/${subPath}` : apiRoot, fetchOpts);
-          if (parentRes.ok) {
-            const parentItems = await parentRes.json();
-            if (Array.isArray(parentItems)) {
-              const foundDir = parentItems.find(it => it.type === 'dir' && /^chips?$/i.test(it.name));
-              if (foundDir) {
-                folderRelName = foundDir.name;
-                res = await fetch(foundDir.url, fetchOpts);
-              }
-            }
-          }
-        }
-
-        if (!res.ok) return false;
-        const items = await res.json();
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/chips${forceRefresh ? `?t=${Date.now()}` : ''}`;
+        const resp = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+        if (!resp.ok) return false;
+        const items = await resp.json();
         if (!Array.isArray(items)) return false;
 
-        const imageItems = items.filter(it => it && it.type === 'file' && /\.(png|jpe?g|webp|gif|svg)$/i.test(it.name));
-        const numberedCount = imageItems.filter(it => {
-          const b = it.name.replace(/\.(png|jpe?g|webp|gif|svg)$/i, '').trim();
-          const n = Number(b);
-          return Number.isInteger(n) && n >= 1 && n <= 26;
-        }).length;
-        const pureNumberMode = numberedCount >= 20;
-
-        const nextDisplayUrls = {};
-        const nextCleanUrls = {};
-        const nextLabels = {};
+        const foundUrls = {};
+        const foundLabels = {};
         const bust = forceRefresh ? `?v=${Date.now()}` : '';
 
-        await Promise.all(imageItems.map(async (it) => {
-          const chipId = matchFilenameToChipId(it.name, pureNumberMode);
-          if (!chipId || nextDisplayUrls[chipId]) return;
-
-          const cleanRelUrl = `./${encodeURIComponent(folderRelName)}/${encodeURIComponent(it.name)}`;
-          const testRelUrl = `${cleanRelUrl}${bust}`;
-
-          if (await verifyImageUrl(testRelUrl)) {
-            nextDisplayUrls[chipId] = testRelUrl;
-            nextCleanUrls[chipId] = cleanRelUrl;
-            nextLabels[chipId] = `${folderRelName}/${it.name}`;
-          } else if (it.download_url && await verifyImageUrl(it.download_url)) {
-            // GitHub Pagesデプロイ反映待ち中のフォールバック
-            nextDisplayUrls[chipId] = it.download_url;
-            nextLabels[chipId] = `${folderRelName}/${it.name}`;
+        items.forEach(item => {
+          if (!item || item.type !== 'file' || !item.name) return;
+          const chipId = matchFilenameToChipId(item.name);
+          if (chipId && !foundUrls[chipId]) {
+            foundUrls[chipId] = `chips/${encodeURIComponent(item.name)}${bust}`;
+            foundLabels[chipId] = item.name;
           }
-        }));
+        });
 
-        repoChipUrls = nextDisplayUrls;
-        repoChipMatchedLabels = nextLabels;
-        if (Object.keys(nextCleanUrls).length > 0) {
-          saveCachedRepoChipMap(nextCleanUrls, nextLabels);
+        if (Object.keys(foundUrls).length > 0) {
+          repoChipUrls = { ...repoChipUrls, ...foundUrls };
+          repoChipMatchedLabels = { ...repoChipMatchedLabels, ...foundLabels };
+          return true;
         }
-        return true;
+        return false;
       } catch (e) {
         return false;
       }
-    }
-
-    /**
-     * ローカル環境・カスタムドメイン・API制限時用の ./chips/ 直接プローブ読込
-     */
-    function buildDirectChipCandidates(chip, gridMap) {
-      const id = chip.id;
-      const g = gridMap[id];
-      const cleanEn = g ? g.fileEn : chip.en.replace(/[!?.]+$/g, '').trim();
-      const rawEn = chip.en.trim();
-      const ja = (g ? g.fileJa : chip.ja).trim();
-
-      const extraNames = {
-        gir: ['G.I.R.', 'G.I.R', 'GIR', 'gir'],
-        beer: ['Beer!', 'Beer', 'BEER!', 'beer'],
-        lowest: ['Lowest Score!', 'Lowest Score', 'LOWEST SCORE!'],
-        highest: ['Highest Score!', 'Highest Score', 'HIGHEST SCORE!'],
-        '3pars': ['3 PARS IN A ROW!', '3 Pars in a row', '3 Pars in a Row!'],
-        '1putt': ['1-Putt', '1Putt', '1 Put'],
-        '3putt': ['3-Putt', '3Putt'],
-        eight: ['8-Ball', '8', 'Eight', 'eight', '8ball', '8 Ball'],
-        seven: ['seven', 'Seven', '7'],
-        ob: ['Out of Bounds', 'out of bounds', 'OB', 'ob', 'Out_of_Bounds'],
-        frustration: ['Frustration', 'frustration', '暴言・キレる', '暴言']
-      };
-
-      const names = [
-        cleanEn,
-        rawEn,
-        cleanEn.replace(/\s+/g, '_'),
-        cleanEn.toLowerCase(),
-        cleanEn.toLowerCase().replace(/\s+/g, '_'),
-        cleanEn.toUpperCase(),
-        id,
-        ...(extraNames[id] || []),
-        ja
-      ];
-
-      const candidates = [];
-      const seen = new Set();
-      const pushCandidate = (name, ext) => {
-        if (!name) return;
-        const rel = `./chips/${encodeURIComponent(name)}.${ext}`;
-        if (!seen.has(rel)) {
-          seen.add(rel);
-          candidates.push({ url: rel, label: `chips/${name}.${ext}` });
-        }
-      };
-
-      names.forEach(n => pushCandidate(n, 'png'));
-      [cleanEn, rawEn, cleanEn.toLowerCase(), id, ...(extraNames[id] || [])].forEach(n => {
-        pushCandidate(n, 'jpg');
-        pushCandidate(n, 'PNG');
-      });
-
-      return candidates;
     }
 
     async function probeDirectChipsFolder(forceRefresh = false) {
       const gridMap = {};
       PHOTO_SHEET_GRID.forEach(g => { gridMap[g.id] = g; });
       const bust = forceRefresh ? `?v=${Date.now()}` : '';
-      const cleanMap = {};
 
-      await Promise.all(DEFAULT_CHIPS.map(async (chip) => {
+      const targetChips = [...DEFAULT_CHIPS];
+      state.chips.forEach(c => {
+        if (!targetChips.some(tc => tc.id === c.id)) targetChips.push(c);
+      });
+
+      await Promise.all(targetChips.map(async (chip) => {
         const id = chip.id;
-        // 既存キャッシュがあり再読込でない場合はまずキャッシュURLのみ検証
         if (!forceRefresh && repoChipUrls[id]) {
-          if (await verifyImageUrl(repoChipUrls[id])) {
-            cleanMap[id] = repoChipUrls[id].split('?')[0];
-            return;
-          }
+          const ok = await probeImageUrl(repoChipUrls[id]);
+          if (ok) return;
         }
-        const list = buildDirectChipCandidates(chip, gridMap);
-        for (const cand of list) {
-          const testUrl = `${cand.url}${bust}`;
-          if (await verifyImageUrl(testUrl)) {
-            repoChipUrls[id] = testUrl;
-            repoChipMatchedLabels[id] = cand.label;
-            cleanMap[id] = cand.url;
-            scheduleRepoRender();
-            return;
+
+        const g = gridMap[id];
+        const baseNames = [];
+        const addBase = (s) => {
+          if (!s) return;
+          const trimmed = String(s).trim();
+          if (trimmed && !baseNames.includes(trimmed)) baseNames.push(trimmed);
+        };
+
+        if (g) {
+          addBase(g.fileEn);
+          addBase(g.fileEn.replace(/\s+/g, '_'));
+          addBase(g.fileEn.toLowerCase());
+          addBase(g.fileEn.toLowerCase().replace(/\s+/g, '_'));
+          addBase(g.fileJa);
+        }
+        addBase(chip.en);
+        if (chip.en) {
+          addBase(chip.en.replace(/[!?.]/g, ''));
+          addBase(chip.en.replace(/\s+/g, '_'));
+          addBase(chip.en.toLowerCase());
+          addBase(chip.en.toLowerCase().replace(/[\s\-_.!]+/g, ''));
+        }
+        addBase(chip.id);
+        addBase(chip.ja);
+
+        const exts = ['png', 'PNG', 'jpg', 'JPG', 'webp'];
+        for (const base of baseNames) {
+          for (const ext of exts) {
+            const fileName = `${base}.${ext}`;
+            const url = `chips/${encodeURIComponent(base)}.${ext}${bust}`;
+            if (await probeImageUrl(url)) {
+              repoChipUrls[id] = url;
+              repoChipMatchedLabels[id] = fileName;
+              return;
+            }
           }
         }
       }));
-
-      if (Object.keys(cleanMap).length > 0) {
-        saveCachedRepoChipMap(cleanMap, repoChipMatchedLabels);
-      }
     }
 
-    async function loadChipsFromGitHubFolder(forceRefresh = false, notifyUser = false) {
+    async function loadChipsFromGitHubFolder(forceRefresh = false, showFeedback = false) {
+      if (isCheckingRepoChips) return;
       isCheckingRepoChips = true;
-      if (forceRefresh) {
-        repoChipUrls = {};
-        repoChipMatchedLabels = {};
-        try { localStorage.removeItem(REPO_CHIP_MAP_KEY); } catch (e) {}
-      }
-      renderSettingsTab();
+      renderChipPhotoSettingsUI();
 
-      const resolvedByApi = await discoverChipsViaGitHubApi(forceRefresh);
-      if (!resolvedByApi) {
-        await probeDirectChipsFolder(forceRefresh);
-      }
-
-      isCheckingRepoChips = false;
-      renderAll();
-
-      if (notifyUser) {
-        const cnt = Object.keys(repoChipUrls).length;
-        if (cnt > 0) {
-          showToast(`chipsフォルダから ${cnt}枚 の画像を読み込みました！`);
+      try {
+        if (forceRefresh) {
+          repoChipUrls = {};
+          repoChipMatchedLabels = {};
         } else {
-          showToast('chipsフォルダ内に一致する画像が見つかりませんでした');
+          const cached = loadCachedRepoChipMap();
+          if (cached && cached.urls) {
+            repoChipUrls = { ...cached.urls };
+            repoChipMatchedLabels = { ...(cached.labels || {}) };
+          }
         }
-      }
-    }
 
-    function reloadChipsFolder(notifyUser = true) {
-      loadChipsFromGitHubFolder(true, notifyUser);
-    }
-
-    /**
-     * 切り出し済み26枚を各チップ名の .png ファイルとして ZIP にまとめて一括保存
-     */
-    const CRC32_TABLE = (() => {
-      const table = new Uint32Array(256);
-      for (let n = 0; n < 256; n++) {
-        let c = n;
-        for (let k = 0; k < 8; k++) {
-          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        const apiLoaded = await tryLoadViaGitHubApi(forceRefresh);
+        // APIで未取得のチップやローカル/カスタムドメイン環境向けに直接プローブも補完実行
+        if (!apiLoaded || Object.keys(repoChipUrls).length < PHOTO_SHEET_GRID.length) {
+          await probeDirectChipsFolder(forceRefresh);
         }
-        table[n] = c >>> 0;
-      }
-      return table;
-    })();
 
-    function calcCrc32(bytes) {
-      let c = 0xFFFFFFFF;
-      for (let i = 0; i < bytes.length; i++) {
-        c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        // EagleとWorm Burnerが同一デザインの場合の共有フォールバック
+        if (repoChipUrls.eagle && !repoChipUrls.wormburner) {
+          repoChipUrls.wormburner = repoChipUrls.eagle;
+          repoChipMatchedLabels.wormburner = repoChipMatchedLabels.eagle || 'Eagle.png';
+        }
+
+        const loadedCount = Object.keys(repoChipUrls).length;
+        if (loadedCount > 0) {
+          saveCachedRepoChipMap(repoChipUrls, repoChipMatchedLabels);
+        }
+
+        if (showFeedback) {
+          if (loadedCount > 0) {
+            showToast(`chipsフォルダから ${loadedCount}種の画像を読み込みました`);
+          } else {
+            showToast('chipsフォルダ内に一致する画像が見つかりませんでした');
+          }
+        }
+      } finally {
+        isCheckingRepoChips = false;
+        renderAll();
       }
-      return (c ^ 0xFFFFFFFF) >>> 0;
     }
 
-    function dataUrlToBytesSync(pngDataUrl) {
-      const base64 = pngDataUrl.split(',')[1] || '';
-      const bin = atob(base64);
+    function reloadChipsFolder(showFeedback = true) {
+      loadChipsFromGitHubFolder(true, showFeedback);
+    }
+
+    function confirmClearChipPhotos() {
+      openConfirmModal(
+        '手動選択した写真を削除',
+        'この端末で「写真を選ぶ」から切り出した画像データを削除し、GitHubの chips フォルダの画像表示に戻しますか？',
+        () => {
+          sessionHighResPngs = {};
+          chipImages = {};
+          try { localStorage.removeItem(CHIP_IMAGES_KEY); } catch (e) {}
+          renderAll();
+          showToast('端末内の手動切り出し画像を削除しました');
+        },
+        '削除する',
+        true
+      );
+    }
+
+    // =========================================================================
+    // 6. 切り出しPNGのZIP一括出力（外部ライブラリ不要のPure JS ZIP生成）
+    // =========================================================================
+    function getExportFileNameForChip(item, style) {
+      if (style === 'en_underscore') return `${item.fileEn.replace(/\s+/g, '_')}.png`;
+      if (style === 'ja') return `${item.fileJa}.png`;
+      if (style === 'id') return `${item.id}.png`;
+      return `${item.fileEn}.png`;
+    }
+
+    function openZipExportModal() {
+      const hasAny = PHOTO_SHEET_GRID.some(g => sessionHighResPngs[g.id] || chipImages[g.id]);
+      if (!hasAny) {
+        showToast('先に「写真を選ぶ」から一覧写真を読み込んでください');
+        return;
+      }
+      const shareBtn = document.getElementById('btn-ios-share-zip');
+      if (shareBtn) {
+        const canFileShare = !!(navigator.canShare && window.File);
+        shareBtn.classList.toggle('hidden', !canFileShare);
+      }
+      renderZipModalGrid();
+      document.getElementById('zip-export-modal').classList.remove('hidden');
+    }
+
+    function closeZipExportModal() {
+      document.getElementById('zip-export-modal').classList.add('hidden');
+    }
+
+    function renderZipModalGrid() {
+      const listEl = document.getElementById('zip-modal-preview-list');
+      const styleEl = document.getElementById('zip-name-style');
+      if (!listEl || !styleEl) return;
+      const style = styleEl.value;
+
+      listEl.innerHTML = PHOTO_SHEET_GRID.map(item => {
+        const src = sessionHighResPngs[item.id] || chipImages[item.id] || '';
+        const fname = getExportFileNameForChip(item, style);
+        return `
+          <button onclick="downloadSingleChipPng('${item.id}', '${escapeHtml(fname)}')" class="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex flex-col items-center gap-1 active:scale-95 transition">
+            <div class="casino-chip">
+              ${src ? `<img src="${src}" alt="${escapeHtml(fname)}" />` : ''}
+            </div>
+            <span class="text-[10px] font-bold text-slate-700 truncate w-full text-center">${escapeHtml(fname)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function downloadSingleChipPng(chipId, filename) {
+      const src = sessionHighResPngs[chipId] || chipImages[chipId];
+      if (!src) return;
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const parts = dataUrl.split(',');
+      const bin = atob(parts[1] || '');
       const arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       return arr;
     }
 
-    // すでにlocalStorageに保存されたWebP等しかない場合の同期PNG変換フォールバック
-    function ensurePngDataUrlSync(id) {
-      if (sessionHighResPngs[id] && sessionHighResPngs[id].startsWith('data:image/png')) {
-        return sessionHighResPngs[id];
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
       }
-      const src = chipImages[id];
-      if (!src) return null;
-      if (src.startsWith('data:image/png')) return src;
-      return src;
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
     }
 
-    function getChipExportFilename(gridItem, style) {
-      if (style === 'en_underscore') return `${gridItem.fileEn.replace(/\s+/g, '_')}.png`;
-      if (style === 'ja') return `${gridItem.fileJa}.png`;
-      if (style === 'id') return `${gridItem.id}.png`;
-      return `${gridItem.fileEn}.png`;
-    }
-
-    function buildUncompressedZip(entries) {
+    function createStoredZipBlob(files) {
       const encoder = new TextEncoder();
       const localParts = [];
       const centralParts = [];
       let offset = 0;
-      const UTF8_FLAG = 0x0800; // UTF-8ファイル名フラグ（文字化け防止）
 
-      entries.forEach(entry => {
-        const nameBytes = encoder.encode(entry.name);
-        const data = entry.data;
-        const crc = calcCrc32(data);
+      files.forEach(file => {
+        const nameBytes = encoder.encode(file.name);
+        const data = file.data;
+        const crc = crc32(data);
 
-        const local = new Uint8Array(30 + nameBytes.length + data.length);
-        const lv = new DataView(local.buffer);
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
         lv.setUint32(0, 0x04034b50, true);
         lv.setUint16(4, 20, true);
-        lv.setUint16(6, UTF8_FLAG, true);
-        lv.setUint16(8, 0, true);
-        lv.setUint16(10, 0x4800, true);
-        lv.setUint16(12, 0x5D91, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+        lv.setUint16(8, 0, true);      // store (no compression)
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
         lv.setUint32(14, crc, true);
         lv.setUint32(18, data.length, true);
         lv.setUint32(22, data.length, true);
         lv.setUint16(26, nameBytes.length, true);
         lv.setUint16(28, 0, true);
-        local.set(nameBytes, 30);
-        local.set(data, 30 + nameBytes.length);
-        localParts.push(local);
+        localHeader.set(nameBytes, 30);
 
-        const central = new Uint8Array(46 + nameBytes.length);
-        const cv = new DataView(central.buffer);
+        localParts.push(localHeader, data);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
         cv.setUint32(0, 0x02014b50, true);
         cv.setUint16(4, 20, true);
         cv.setUint16(6, 20, true);
-        cv.setUint16(8, UTF8_FLAG, true);
+        cv.setUint16(8, 0x0800, true);
         cv.setUint16(10, 0, true);
-        cv.setUint16(12, 0x4800, true);
-        cv.setUint16(14, 0x5D91, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
         cv.setUint32(16, crc, true);
         cv.setUint32(20, data.length, true);
         cv.setUint32(24, data.length, true);
@@ -1309,525 +1484,104 @@
         cv.setUint16(36, 0, true);
         cv.setUint32(38, 0, true);
         cv.setUint32(42, offset, true);
-        central.set(nameBytes, 46);
-        centralParts.push(central);
+        centralHeader.set(nameBytes, 46);
 
-        offset += local.length;
+        centralParts.push(centralHeader);
+        offset += localHeader.length + data.length;
       });
 
       const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
-      const eocd = new Uint8Array(22);
-      const ev = new DataView(eocd.buffer);
+      const endRecord = new Uint8Array(22);
+      const ev = new DataView(endRecord.buffer);
       ev.setUint32(0, 0x06054b50, true);
       ev.setUint16(4, 0, true);
       ev.setUint16(6, 0, true);
-      ev.setUint16(8, entries.length, true);
-      ev.setUint16(10, entries.length, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
       ev.setUint32(12, centralSize, true);
       ev.setUint32(16, offset, true);
       ev.setUint16(20, 0, true);
 
-      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+      return new Blob([...localParts, ...centralParts, endRecord], { type: 'application/zip' });
     }
 
-    function createChipsZipBlobSync() {
-      const styleEl = document.getElementById('zip-name-style');
-      const folderEl = document.getElementById('zip-folder-mode');
-      const style = styleEl ? styleEl.value : 'en';
-      const prefix = (folderEl && folderEl.value === 'chips') ? 'chips/' : '';
+    function buildChipsZipBlob() {
+      const style = (document.getElementById('zip-name-style') || {}).value || 'en';
+      const folderMode = (document.getElementById('zip-folder-mode') || {}).value || 'flat';
+      const prefix = folderMode === 'chips' ? 'chips/' : '';
+      const files = [];
 
-      const entries = [];
-      PHOTO_SHEET_GRID.forEach(g => {
-        const pngUrl = sessionHighResPngs[g.id] || chipImages[g.id];
-        if (!pngUrl) return;
-        const filename = getChipExportFilename(g, style);
-        entries.push({
-          name: `${prefix}${filename}`,
-          data: dataUrlToBytesSync(pngUrl)
+      PHOTO_SHEET_GRID.forEach(item => {
+        const src = sessionHighResPngs[item.id] || chipImages[item.id];
+        if (!src) return;
+        const fname = getExportFileNameForChip(item, style);
+        files.push({
+          name: `${prefix}${fname}`,
+          data: dataUrlToUint8Array(src)
         });
       });
-      if (entries.length === 0) return null;
-      return buildUncompressedZip(entries);
-    }
 
-    function openZipExportModal() {
-      if (Object.keys(sessionHighResPngs).length === 0 && Object.keys(chipImages).length === 0) {
-        triggerChipSheetInput();
-        return;
-      }
-      // WebP保存済みデータしかない場合は一度Canvas経由でPNG化しておく
-      PHOTO_SHEET_GRID.forEach(g => {
-        if (!sessionHighResPngs[g.id] && chipImages[g.id]) {
-          const im = new Image();
-          im.onload = () => {
-            const cv = document.createElement('canvas');
-            cv.width = im.naturalWidth || 104;
-            cv.height = im.naturalHeight || 104;
-            cv.getContext('2d').drawImage(im, 0, 0);
-            sessionHighResPngs[g.id] = cv.toDataURL('image/png');
-          };
-          im.src = chipImages[g.id];
-        }
-      });
-
-      // iPhone Web Share API（ファイル保存）対応判定
-      const shareBtn = document.getElementById('btn-ios-share-zip');
-      if (shareBtn) {
-        let canShareFiles = false;
-        try {
-          const testFile = new File([new Uint8Array([0])], 'test.zip', { type: 'application/zip' });
-          canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [testFile] }));
-        } catch (e) {}
-        shareBtn.classList.toggle('hidden', !canShareFiles);
-      }
-
-      renderZipModalGrid();
-      document.getElementById('zip-export-modal').classList.remove('hidden');
-    }
-
-    function closeZipExportModal() {
-      document.getElementById('zip-export-modal').classList.add('hidden');
-    }
-
-    function renderZipModalGrid() {
-      const grid = document.getElementById('zip-modal-preview-list');
-      if (!grid) return;
-      const style = (document.getElementById('zip-name-style') || {}).value || 'en';
-
-      grid.innerHTML = PHOTO_SHEET_GRID.map(g => {
-        const src = sessionHighResPngs[g.id] || chipImages[g.id] || '';
-        const fname = getChipExportFilename(g, style);
-        return `
-          <button onclick="downloadSingleChipPng('${g.id}')" class="bg-slate-50 hover:bg-emerald-50 border border-slate-200 rounded-xl p-2 flex flex-col items-center gap-1 active:scale-95 transition text-center">
-            <img src="${src}" alt="${escapeHtml(fname)}" class="w-14 h-14 rounded-full object-cover shadow-sm bg-white" />
-            <span class="text-[10px] font-extrabold text-slate-800 leading-tight break-all line-clamp-2">${escapeHtml(fname)}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function downloadSingleChipPng(chipId) {
-      const g = PHOTO_SHEET_GRID.find(x => x.id === chipId);
-      const src = sessionHighResPngs[chipId] || chipImages[chipId];
-      if (!g || !src) return;
-      const style = (document.getElementById('zip-name-style') || {}).value || 'en';
-      const fname = getChipExportFilename(g, style);
-      const a = document.createElement('a');
-      a.href = src;
-      a.download = fname;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showToast(`${fname} を保存しました`);
+      if (files.length === 0) return null;
+      return createStoredZipBlob(files);
     }
 
     function downloadCroppedChipsZip() {
-      try {
-        const blob = createChipsZipBlobSync();
-        if (!blob) {
-          showToast('先に一覧写真を選んでください');
-          return;
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'vegas_golf_chips.zip';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showToast('vegas_golf_chips.zip を保存しました！');
-      } catch (e) {
-        console.error('ZIP export failed:', e);
-        showToast('ZIPの作成に失敗しました');
+      const blob = buildChipsZipBlob();
+      if (!blob) {
+        showToast('切り出し済みの画像がありません');
+        return;
       }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vegas_golf_chips.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast('vegas_golf_chips.zip を保存しました');
     }
 
     async function shareCroppedChipsZip() {
       try {
-        const blob = createChipsZipBlobSync();
+        const blob = buildChipsZipBlob();
         if (!blob) return;
         const file = new File([blob], 'vegas_golf_chips.zip', { type: 'application/zip' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: 'vegas_golf_chips.zip'
-          });
+          await navigator.share({ files: [file], title: 'Vegas Golf Chips PNG' });
         } else {
           downloadCroppedChipsZip();
         }
       } catch (e) {
-        if (e && e.name !== 'AbortError') {
-          downloadCroppedChipsZip();
-        }
+        if (e && e.name !== 'AbortError') downloadCroppedChipsZip();
       }
-    }
-
-    function confirmClearChipPhotos() {
-      openConfirmModal(
-        'チップ写真のリセット',
-        '保存した切り出しチップ写真を削除して、標準イラスト表示に戻しますか？',
-        () => {
-          chipImages = {};
-          sessionHighResPngs = {};
-          try { localStorage.removeItem(CHIP_IMAGES_KEY); } catch (e) {}
-          renderAll();
-          showToast('標準イラスト表示に戻しました');
-        }
-      );
     }
 
     // =========================================================================
-    // 4. 画面描画関数群
-    // =========================================================================
-    function renderAll() {
-      renderScoreboard();
-      renderPlayTab();
-      renderSettleTab();
-      renderSettingsTab();
-      updateUndoButton();
-    }
-
-    function renderScoreboard() {
-      const grid = document.getElementById('scoreboard-grid');
-      if (!grid) return;
-      const stats = calculateRoundScores();
-      const cols = state.players.length;
-      grid.className = `grid gap-1.5 ${cols === 2 ? 'grid-cols-2' : (cols === 3 ? 'grid-cols-3' : 'grid-cols-4')}`;
-
-      grid.innerHTML = state.players.map(p => {
-        const st = stats[p.id];
-        const isSelected = playerFilterId === p.id;
-        const ptColor = st.finalPoints > 0 ? 'text-amber-300' : (st.finalPoints < 0 ? 'text-rose-300' : 'text-white');
-        const miniChips = [...st.heldChips, ...st.eventChips].slice(0, 4).map(c => renderChipAvatar(c, 'xs')).join('');
-        const extraCount = (st.heldChips.length + st.eventChips.length) - 4;
-
-        return `
-          <button onclick="togglePlayerFilter('${p.id}')" class="rounded-xl px-2 py-1.5 text-left transition active:scale-95 ${isSelected ? 'bg-amber-400 text-slate-950 ring-2 ring-white shadow' : 'bg-white/10 text-white hover:bg-white/15'}">
-            <div class="text-[11px] font-extrabold truncate">${escapeHtml(p.name)}</div>
-            <div class="text-sm font-black leading-tight mt-0.5 ${isSelected ? 'text-slate-950' : ptColor}">
-              ${formatPointValue(st.finalPoints, true)}
-            </div>
-            <div class="flex items-center justify-between mt-1">
-              <span class="text-[10px] font-bold ${isSelected ? 'text-slate-800' : 'text-emerald-200'}">+${st.posPoints} / -${st.negPoints}</span>
-            </div>
-            ${miniChips ? `<div class="flex items-center gap-0.5 mt-1 overflow-hidden">${miniChips}${extraCount > 0 ? `<span class="text-[9px] font-extrabold ml-0.5">+${extraCount}</span>` : ''}</div>` : ''}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderPlayTab() {
-      document.getElementById('recent-log-text').textContent = state.lastLog;
-
-      const filterBadge = document.getElementById('active-filter-badge');
-      if (playerFilterId) {
-        const fp = state.players.find(p => p.id === playerFilterId);
-        filterBadge.textContent = `${fp ? fp.name : ''} 絞込解除 ✕`;
-        filterBadge.classList.remove('hidden');
-      } else {
-        filterBadge.classList.add('hidden');
-      }
-
-      const query = (document.getElementById('chip-search')?.value || '').trim().toLowerCase();
-      const filtered = state.chips.filter(c => {
-        if (!c.enabled) return false;
-        if (playerFilterId && c.ownerId !== playerFilterId) return false;
-        if (categoryFilter === 'positive' && (c.category !== 'positive' || c.isEvent)) return false;
-        if (categoryFilter === 'negative' && (c.category !== 'negative' && !c.isEvent)) return false;
-        if (categoryFilter === 'owned' && !c.ownerId) return false;
-        if (query) {
-          const hay = `${c.en} ${c.ja} ${c.desc}`.toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
-
-      const listEl = document.getElementById('chip-list');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs font-bold text-slate-500">
-            条件に一致するチップがありません
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(chip => {
-        const owner = chip.ownerId ? state.players.find(p => p.id === chip.ownerId) : null;
-        const rateBadge = chip.isEvent
-          ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">🍺 EVENT</span>`
-          : (chip.category === 'positive'
-            ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-extrabold">+${chip.multiplier}</span>`
-            : `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] font-extrabold">-${chip.multiplier}</span>`);
-
-        const ownerPill = owner
-          ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold shadow-sm ${chip.isEvent ? 'bg-amber-500 text-slate-950' : (chip.category === 'positive' ? 'bg-red-600 text-white' : 'bg-slate-800 text-white')}">${escapeHtml(owner.name)}</span>`
-          : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-400 text-xs font-bold border border-slate-200">未所持</span>`;
-
-        const cardBorder = owner
-          ? (chip.isEvent ? 'border-amber-400 bg-amber-50/40' : (chip.category === 'positive' ? 'border-red-300 bg-red-50/30' : 'border-slate-400 bg-slate-50/70'))
-          : 'border-slate-200 bg-white';
-
-        return `
-          <button onclick="openAssignModal('${chip.id}')" class="w-full rounded-2xl border ${cardBorder} p-3 shadow-sm flex items-center gap-3 text-left active:scale-[0.99] transition">
-            ${renderChipAvatar(chip, 'md')}
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-sm font-black text-slate-900 leading-tight">${escapeHtml(chip.en)}</span>
-                <span class="text-xs font-bold text-slate-600">${escapeHtml(chip.ja)}</span>
-                ${rateBadge}
-              </div>
-              <p class="text-[11px] text-slate-500 font-medium leading-snug mt-0.5 line-clamp-2">${escapeHtml(chip.desc)}</p>
-            </div>
-            <div class="shrink-0">${ownerPill}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderSettleTab() {
-      const stats = calculateRoundScores();
-      const hasFirstHalf = !!state.firstHalfRecord;
-      if (!hasFirstHalf && settleView === 'total') settleView = 'current';
-
-      document.getElementById('half-toggle-container').classList.toggle('hidden', !hasFirstHalf);
-      document.getElementById('first-half-clear-wrap').classList.toggle('hidden', !hasFirstHalf);
-      document.getElementById('first-half-status').textContent = hasFirstHalf
-        ? `前半保存済（${state.firstHalfRecord.savedAt}）`
-        : '前半未保存';
-
-      if (hasFirstHalf) {
-        const btnCurr = document.getElementById('btn-view-current');
-        const btnTot = document.getElementById('btn-view-total');
-        const isTot = settleView === 'total';
-        btnCurr.className = `flex-1 min-h-[40px] rounded-lg text-xs font-extrabold transition ${!isTot ? 'bg-[#14532d] text-white' : 'text-slate-700 bg-slate-100'}`;
-        btnTot.className = `flex-1 min-h-[40px] rounded-lg text-xs font-extrabold transition ${isTot ? 'bg-[#14532d] text-white' : 'text-slate-700 bg-slate-100'}`;
-      }
-
-      const isTotal = settleView === 'total' && hasFirstHalf;
-      document.getElementById('settle-title').textContent = isTotal ? '前半＋後半（18H合算）精算結果' : '現在の精算結果';
-      document.getElementById('settle-unit-badge').textContent = `1pt = ${state.unitMultiplier}${state.unitLabel}`;
-
-      const balances = state.players.map(p => {
-        const curr = stats[p.id].finalPoints;
-        const first = hasFirstHalf ? (state.firstHalfRecord.pointsMap[p.id] || 0) : 0;
-        return {
-          id: p.id,
-          name: p.name,
-          firstPoints: first,
-          currPoints: curr,
-          points: isTotal ? (first + curr) : curr
-        };
-      });
-
-      const sorted = [...balances].sort((a, b) => b.points - a.points);
-      document.getElementById('settle-players-list').innerHTML = sorted.map((b, idx) => {
-        const st = stats[b.id];
-        const ptClass = b.points > 0 ? 'text-emerald-700' : (b.points < 0 ? 'text-rose-600' : 'text-slate-600');
-        const chipsHtml = [...st.heldChips, ...st.eventChips].map(c => {
-          const tagStyle = c.isEvent
-            ? 'bg-amber-100 text-amber-900 border-amber-300'
-            : (c.category === 'positive' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-slate-100 text-slate-800 border-slate-300');
-          const multTxt = (!c.isEvent && c.multiplier > 1) ? ` ×${c.multiplier}` : '';
-          return `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold ${tagStyle}">
-              ${renderChipAvatar(c, 'xs')}
-              <span>${escapeHtml(formatChipLabel(c, ' '))}${multTxt}</span>
-            </span>
-          `;
-        }).join('');
-
-        return `
-          <div class="p-3.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
-                <div>
-                  <div class="text-sm font-extrabold text-slate-900">${escapeHtml(b.name)}</div>
-                  <div class="text-[11px] font-bold text-slate-500">
-                    ${isTotal
-                      ? `前半 ${formatPointValue(b.firstPoints, true)} ／ 後半 ${formatPointValue(b.currPoints, true)}`
-                      : `正味 ${st.netChips > 0 ? '+' + st.netChips : st.netChips}枚（+${st.posPoints} / -${st.negPoints}）`}
-                  </div>
-                </div>
-              </div>
-              <div class="text-lg font-black ${ptClass}">${formatPointValue(b.points, true)}</div>
-            </div>
-            ${chipsHtml ? `<div class="flex flex-wrap gap-1.5 pt-0.5">${chipsHtml}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-
-      const transfers = calculateMinTransfers(balances);
-      const transEl = document.getElementById('settle-transfers-list');
-      if (transfers.length === 0) {
-        transEl.innerHTML = `<div class="text-center text-xs font-bold text-slate-500 py-2">精算のやり取りはありません（全員 ±0）</div>`;
-      } else {
-        transEl.innerHTML = transfers.map(t => `
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-            <div class="flex items-center gap-2 text-xs font-extrabold">
-              <span class="text-rose-700">${escapeHtml(t.from)}</span>
-              <span class="text-slate-400">➔</span>
-              <span class="text-emerald-800">${escapeHtml(t.to)}</span>
-            </div>
-            <span class="text-sm font-black text-slate-900">${formatPointValue(t.points, false)}</span>
-          </div>
-        `).join('');
-      }
-    }
-
-    function renderSettingsTab() {
-      const repoCount = Object.keys(repoChipUrls).length;
-      const localCount = Math.max(Object.keys(chipImages).length, Object.keys(sessionHighResPngs).length);
-      const statusEl = document.getElementById('chip-photo-status');
-      if (statusEl) {
-        if (repoCount > 0) {
-          statusEl.textContent = `chips/ ${repoCount}枚読込済`;
-          statusEl.className = 'text-[11px] font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full shrink-0';
-        } else if (isCheckingRepoChips) {
-          statusEl.textContent = 'chips/ 読込中...';
-          statusEl.className = 'text-[11px] font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0';
-        } else if (localCount > 0) {
-          statusEl.textContent = '手動写真 適用中';
-          statusEl.className = 'text-[11px] font-extrabold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full shrink-0';
-        } else {
-          statusEl.textContent = 'イラスト表示中';
-          statusEl.className = 'text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0';
-        }
-      }
-
-      const manualActions = document.getElementById('manual-photo-actions');
-      if (manualActions) manualActions.classList.toggle('hidden', localCount === 0);
-
-      const previewGrid = document.getElementById('chip-photo-preview-grid');
-      if (previewGrid) {
-        const hasAnyImg = repoCount > 0 || localCount > 0;
-        previewGrid.classList.toggle('hidden', !hasAnyImg);
-        if (hasAnyImg) {
-          previewGrid.innerHTML = PHOTO_SHEET_GRID.map(g => {
-            const chip = state.chips.find(c => c.id === g.id) || { id: g.id, en: g.fileEn, ja: g.fileJa, category: 'positive' };
-            return renderChipAvatar(chip, 'sm');
-          }).join('');
-        }
-      }
-
-      const filenameList = document.getElementById('chip-filename-list');
-      if (filenameList) {
-        filenameList.innerHTML = PHOTO_SHEET_GRID.map(g => {
-          const isRepoLoaded = !!repoChipUrls[g.id];
-          const shownPath = repoChipMatchedLabels[g.id] || `chips/${g.fileEn}.png`;
-          return `
-            <div class="py-1.5 flex items-center justify-between gap-2">
-              <div class="truncate">
-                <code class="font-extrabold ${isRepoLoaded ? 'text-emerald-900 bg-emerald-100/70' : 'text-slate-500 bg-slate-200/70'} px-1.5 py-0.5 rounded">${escapeHtml(shownPath)}</code>
-                <span class="text-slate-600 font-bold ml-1">（${escapeHtml(g.fileJa)}）</span>
-              </div>
-              ${isRepoLoaded
-                ? '<span class="text-[10px] font-extrabold text-emerald-700 shrink-0">読込済✓</span>'
-                : '<span class="text-[10px] font-bold text-slate-400 shrink-0">未検出</span>'}
-            </div>
-          `;
-        }).join('');
-      }
-
-      // プレーヤー一覧
-      const pList = document.getElementById('settings-players-list');
-      pList.innerHTML = state.players.map((p, idx) => `
-        <div class="flex items-center gap-2">
-          <span class="w-6 text-center text-xs font-extrabold text-slate-400">${idx + 1}</span>
-          <input type="text" value="${escapeHtml(p.name)}" onchange="renamePlayer('${p.id}', this.value)" class="flex-1 min-h-[42px] px-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-900" />
-          <button onclick="removePlayer('${p.id}')" ${state.players.length <= 2 ? 'disabled' : ''} class="min-w-[42px] min-h-[42px] rounded-xl bg-rose-50 text-rose-600 font-extrabold text-sm border border-rose-200 disabled:opacity-30">✕</button>
-        </div>
-      `).join('');
-
-      document.getElementById('btn-add-player').disabled = state.players.length >= 4;
-      document.getElementById('btn-add-player').classList.toggle('opacity-40', state.players.length >= 4);
-
-      // 単位設定
-      document.getElementById('setting-unit-mult').value = state.unitMultiplier;
-      document.getElementById('setting-unit-label').value = state.unitLabel;
-
-      // チップ個別設定
-      const enabledCount = state.chips.filter(c => c.enabled).length;
-      document.getElementById('enabled-chip-count').textContent = `${enabledCount}枚ON`;
-
-      const cList = document.getElementById('settings-chips-list');
-      cList.innerHTML = state.chips.map(chip => {
-        const badgeColor = chip.isEvent ? 'bg-amber-100 text-amber-900' : (chip.category === 'positive' ? 'bg-red-100 text-red-800' : 'bg-slate-800 text-white');
-        const catText = chip.isEvent ? 'EVENT' : (chip.category === 'positive' ? '＋' : 'ー');
-
-        // Wild Card専用の編集UI
-        const wildEditor = chip.isWild ? `
-          <div class="mt-2 p-2.5 bg-amber-50 rounded-xl border border-amber-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold text-amber-900">Wild Card 設定</span>
-              <button onclick="toggleWildCategory('${chip.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${chip.category === 'positive' ? 'bg-red-600 text-white' : 'bg-slate-800 text-white'}">
-                現在：${chip.category === 'positive' ? '＋ ポジティブ' : 'ー ネガティブ'}（切替）
-              </button>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <input type="text" value="${escapeHtml(chip.en)}" onchange="editChipField('${chip.id}', 'en', this.value)" placeholder="英語表記" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 text-xs font-bold bg-white" />
-              <input type="text" value="${escapeHtml(chip.ja)}" onchange="editChipField('${chip.id}', 'ja', this.value)" placeholder="日本語名" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 text-xs font-bold bg-white" />
-            </div>
-            <input type="text" value="${escapeHtml(chip.desc)}" onchange="editChipField('${chip.id}', 'desc', this.value)" placeholder="条件" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 text-xs font-medium bg-white" />
-          </div>
-        ` : '';
-
-        return `
-          <div class="py-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
-                <input type="checkbox" ${chip.enabled ? 'checked' : ''} onchange="toggleChipEnabled('${chip.id}')" class="w-5 h-5 accent-[#14532d] rounded shrink-0" />
-                ${renderChipAvatar(chip, 'sm')}
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${badgeColor}">${catText}</span>
-                <div class="min-w-0 flex items-baseline gap-1.5 flex-wrap">
-                  <span class="text-xs font-extrabold text-slate-900">${escapeHtml(chip.en)}</span>
-                  <span class="text-[11px] font-bold text-slate-500">${escapeHtml(chip.ja)}</span>
-                </div>
-              </label>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${!chip.isEvent ? `
-                  <select onchange="changeChipMultiplier('${chip.id}', this.value)" class="min-h-[34px] px-2 rounded-lg border border-slate-300 text-xs font-extrabold bg-white">
-                    <option value="1" ${chip.multiplier === 1 ? 'selected' : ''}>×1</option>
-                    <option value="2" ${chip.multiplier === 2 ? 'selected' : ''}>×2</option>
-                    <option value="3" ${chip.multiplier === 3 ? 'selected' : ''}>×3</option>
-                  </select>
-                ` : '<span class="text-[10px] font-bold text-slate-400 px-2">0倍</span>'}
-                ${chip.isCustom ? `<button onclick="deleteCustomChip('${chip.id}')" class="min-w-[32px] min-h-[34px] rounded-lg bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200">🗑</button>` : ''}
-              </div>
-            </div>
-            ${wildEditor}
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 5. ユーザーインタラクション
+    // 7. タブ切替・フィルター・チップ移動・ブラインドドロー・Undo
     // =========================================================================
     function switchTab(tab) {
       currentTab = tab;
-      ['play', 'settle', 'settings'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-      });
+      document.getElementById('tab-play').classList.toggle('hidden', tab !== 'play');
+      document.getElementById('tab-settle').classList.toggle('hidden', tab !== 'settle');
+      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
       document.getElementById('sticky-scoreboard').classList.toggle('hidden', tab !== 'play');
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
-        btn.classList.toggle('text-[#14532d]', isActive);
-        btn.classList.toggle('font-extrabold', isActive);
-        btn.classList.toggle('text-slate-400', !isActive);
-        btn.classList.toggle('font-bold', !isActive);
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('text-[#14532d]', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('font-bold', !active);
       });
 
-      window.scrollTo({ top: 0, behavior: 'instant' });
       renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function setCategoryFilter(cat) {
       categoryFilter = cat;
-      document.querySelectorAll('.filter-pill').forEach(btn => {
+      document.querySelectorAll('#category-filters .filter-pill').forEach(btn => {
         const active = btn.dataset.cat === cat;
         btn.className = active
           ? 'filter-pill min-h-[38px] px-3.5 rounded-full text-xs font-extrabold whitespace-nowrap transition bg-[#14532d] text-white shadow-sm'
@@ -1836,200 +1590,225 @@
       renderPlayTab();
     }
 
-    function togglePlayerFilter(pid) {
-      playerFilterId = (playerFilterId === pid) ? null : pid;
-      renderScoreboard();
-      renderPlayTab();
+    function togglePlayerFilter(playerId) {
+      playerFilterId = (playerFilterId === playerId) ? null : playerId;
+      renderAll();
     }
 
     function clearPlayerFilter() {
       playerFilterId = null;
-      renderScoreboard();
-      renderPlayTab();
-    }
-
-    // --- チップ移動ボトムシート ---
-    function openAssignModal(chipId) {
-      activeAssignChipId = chipId;
-      const chip = state.chips.find(c => c.id === chipId);
-      if (!chip) return;
-
-      const signBadge = chip.isEvent
-        ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-extrabold">🍺 EVENT</span>`
-        : (chip.category === 'positive'
-          ? `<span class="px-2 py-0.5 rounded bg-red-100 text-red-800 text-xs font-extrabold">+${chip.multiplier}</span>`
-          : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 text-xs font-extrabold">-${chip.multiplier}</span>`);
-
-      document.getElementById('assign-modal-header').innerHTML = `
-        ${renderChipAvatar(chip, 'lg')}
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-base font-extrabold text-slate-900">${escapeHtml(chip.en)}</span>
-            <span class="text-xs text-slate-600 font-bold">${escapeHtml(chip.ja)}</span>
-            ${signBadge}
-          </div>
-          <div class="text-xs text-slate-500 font-medium mt-0.5">${escapeHtml(chip.desc)}</div>
-        </div>
-      `;
-
-      const btns = [
-        `<button onclick="assignChipOwner(null)" class="col-span-2 min-h-[46px] rounded-xl border-2 ${chip.ownerId === null ? 'border-[#14532d] bg-emerald-50 text-emerald-950' : 'border-slate-200 bg-slate-50 text-slate-600'} font-extrabold text-sm active:scale-[0.98] transition">
-          なし（場に戻す）
-        </button>`,
-        ...state.players.map(p => {
-          const isCurrent = chip.ownerId === p.id;
-          return `
-            <button onclick="assignChipOwner('${p.id}')" class="min-h-[52px] rounded-xl border-2 ${isCurrent ? 'border-[#14532d] bg-[#14532d] text-white shadow-md' : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50'} font-extrabold text-sm active:scale-[0.98] transition">
-              ${escapeHtml(p.name)} ${isCurrent ? '✓' : ''}
-            </button>
-          `;
-        })
-      ];
-
-      document.getElementById('assign-modal-buttons').innerHTML = btns.join('');
-      document.getElementById('assign-modal').classList.remove('hidden');
-    }
-
-    function closeAssignModal() {
-      document.getElementById('assign-modal').classList.add('hidden');
-      activeAssignChipId = null;
-    }
-
-    function assignChipOwner(newOwnerId) {
-      const chip = state.chips.find(c => c.id === activeAssignChipId);
-      if (!chip) return;
-
-      const prevOwnerId = chip.ownerId;
-      if (prevOwnerId === newOwnerId) {
-        closeAssignModal();
-        return;
-      }
-
-      const prevName = prevOwnerId ? (state.players.find(p => p.id === prevOwnerId)?.name || '場') : '場';
-      const newName = newOwnerId ? (state.players.find(p => p.id === newOwnerId)?.name || '場') : '場';
-      const logText = `${formatChipLabel(chip, '　')}：${prevName} ➔ ${newName}`;
-
-      state.history.push({ chipId: chip.id, prevOwnerId, newOwnerId, prevLog: state.lastLog });
-      if (state.history.length > 30) state.history.shift();
-
-      chip.ownerId = newOwnerId;
-      state.lastLog = logText;
-
-      saveState();
-      closeAssignModal();
       renderAll();
-      showToast(logText);
     }
 
-    function undoLastAction() {
-      if (state.history.length === 0) return;
-      const last = state.history.pop();
-      const chip = state.chips.find(c => c.id === last.chipId);
-      if (chip) {
-        chip.ownerId = last.prevOwnerId;
-      }
-      state.lastLog = last.prevLog || '1つ前の状態に戻しました';
-      saveState();
-      renderAll();
-      showToast('1つ前の操作を取り消しました');
-    }
-
-    function updateUndoButton() {
-      document.getElementById('btn-undo').disabled = state.history.length === 0;
-    }
-
-    // --- ブラインドドロー ---
-    function openBlindDrawModal() {
-      document.getElementById('blind-draw-modal').classList.remove('hidden');
-    }
-    function closeBlindDrawModal() {
-      document.getElementById('blind-draw-modal').classList.add('hidden');
-    }
-    function executeBlindDraw(perPlayer) {
-      const enabledChips = state.chips.filter(c => c.enabled);
-      const needed = perPlayer * state.players.length;
-      if (enabledChips.length < needed) {
-        showToast(`ONのチップが足りません（必要: ${needed}枚）`);
-        return;
-      }
-
-      // 全リセット
-      state.chips.forEach(c => c.ownerId = null);
-
-      // シャッフル
-      const pool = [...enabledChips];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-
-      let idx = 0;
-      const summaryParts = [];
-      state.players.forEach(p => {
-        const drawnNames = [];
-        for (let k = 0; k < perPlayer; k++) {
-          pool[idx].ownerId = p.id;
-          drawnNames.push(formatChipLabel(pool[idx], ' '));
-          idx++;
-        }
-        summaryParts.push(`${p.name}[${drawnNames.join(', ')}]`);
-      });
-
-      state.history = [];
-      state.lastLog = `🎲 配布：${summaryParts.join(' / ')}`;
-      saveState();
-      closeBlindDrawModal();
-      renderAll();
-      showToast(`各プレーヤーに${perPlayer}枚ずつ配布しました！`);
-    }
-
-    // --- 精算タブ機能 ---
     function setSettleView(view) {
       settleView = view;
       renderSettleTab();
     }
 
+    function pushHistory() {
+      const snapshot = {
+        owners: state.chips.map(c => ({ id: c.id, ownerId: c.ownerId })),
+        lastLog: state.lastLog
+      };
+      state.history = [...(state.history || []).slice(-29), snapshot];
+    }
+
+    function undoLastAction() {
+      if (!state.history || state.history.length === 0) return;
+      const prev = state.history.pop();
+      const map = {};
+      prev.owners.forEach(o => { map[o.id] = o.ownerId; });
+      state.chips.forEach(c => {
+        if (Object.prototype.hasOwnProperty.call(map, c.id)) {
+          c.ownerId = map[c.id];
+        }
+      });
+      state.lastLog = prev.lastLog || '1つ前の状態に戻しました';
+      saveState();
+      renderAll();
+      showToast('1つ前の操作を取り消しました');
+    }
+
+    function openAssignModal(chipId) {
+      const chip = state.chips.find(c => c.id === chipId);
+      if (!chip) return;
+      activeAssignChipId = chipId;
+
+      const headerEl = document.getElementById('assign-modal-header');
+      const btnsEl = document.getElementById('assign-modal-buttons');
+      const isPos = chip.category === 'positive';
+      const badgeClass = chip.isEvent
+        ? 'bg-amber-100 text-amber-900'
+        : (isPos ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-900');
+      const badgeLabel = chip.isEvent
+        ? 'EVENT'
+        : `${isPos ? '＋' : 'ー'}${chip.multiplier}`;
+
+      headerEl.innerHTML = `
+        ${renderChipAvatar(chip, 'lg')}
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${badgeClass}">${badgeLabel}</span>
+            <span class="text-base font-extrabold text-slate-900">${escapeHtml(chip.en)}</span>
+            <span class="text-xs font-bold text-slate-500">${escapeHtml(chip.ja)}</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1 leading-snug">${escapeHtml(chip.desc)}</p>
+        </div>
+      `;
+
+      const playerBtns = state.players.map(p => {
+        const selected = chip.ownerId === p.id;
+        return `
+          <button onclick="assignChipOwner('${chip.id}', '${p.id}')" class="min-h-[52px] px-3 rounded-xl font-extrabold text-sm border-2 transition active:scale-95 flex items-center justify-between ${
+            selected
+              ? 'bg-[#14532d] border-[#14532d] text-white shadow-md'
+              : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-50'
+          }">
+            <span class="truncate">${escapeHtml(p.name)}</span>
+            <span class="text-xs">${selected ? '所持中 ✓' : '渡す'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const unownedSelected = !chip.ownerId;
+      const clearBtn = `
+        <button onclick="assignChipOwner('${chip.id}', null)" class="col-span-2 min-h-[44px] px-3 rounded-xl font-bold text-xs border transition active:scale-95 ${
+          unownedSelected
+            ? 'bg-slate-200 border-slate-400 text-slate-700'
+            : 'bg-slate-50 border-slate-300 text-slate-600 hover:bg-slate-100'
+        }">
+          未所持（場に戻す）
+        </button>
+      `;
+
+      btnsEl.innerHTML = playerBtns + clearBtn;
+      document.getElementById('assign-modal').classList.remove('hidden');
+    }
+
+    function closeAssignModal() {
+      activeAssignChipId = null;
+      document.getElementById('assign-modal').classList.add('hidden');
+    }
+
+    function assignChipOwner(chipId, ownerId) {
+      const chip = state.chips.find(c => c.id === chipId);
+      if (!chip) return;
+      if (chip.ownerId === ownerId) {
+        closeAssignModal();
+        return;
+      }
+
+      const prevOwner = state.players.find(p => p.id === chip.ownerId);
+      const nextOwner = state.players.find(p => p.id === ownerId);
+
+      pushHistory();
+      chip.ownerId = ownerId;
+
+      const label = formatChipLabel(chip, ' ');
+      if (prevOwner && nextOwner) {
+        state.lastLog = `${label}：${prevOwner.name} ➔ ${nextOwner.name}`;
+      } else if (nextOwner) {
+        state.lastLog = `${label}：${nextOwner.name} が獲得`;
+      } else {
+        state.lastLog = `${label}：未所持に戻しました`;
+      }
+
+      saveState();
+      closeAssignModal();
+      renderAll();
+      showToast(state.lastLog);
+    }
+
+    function openBlindDrawModal() {
+      document.getElementById('blind-draw-modal').classList.remove('hidden');
+    }
+
+    function closeBlindDrawModal() {
+      document.getElementById('blind-draw-modal').classList.add('hidden');
+    }
+
+    function executeBlindDraw(perPlayer) {
+      const enabledChips = state.chips.filter(c => c.enabled);
+      const totalNeeded = perPlayer * state.players.length;
+      if (enabledChips.length < totalNeeded) {
+        showToast(`有効なチップが足りません（必要:${totalNeeded}枚 / 現在:${enabledChips.length}枚）`);
+        return;
+      }
+
+      pushHistory();
+      state.chips.forEach(c => { c.ownerId = null; });
+
+      const pool = [...enabledChips];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const r = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[r];
+        pool[r] = tmp;
+      }
+
+      let idx = 0;
+      state.players.forEach(p => {
+        for (let k = 0; k < perPlayer; k++) {
+          pool[idx].ownerId = p.id;
+          idx++;
+        }
+      });
+
+      state.lastLog = `🎲 ブラインドドロー完了（1人${perPlayer}枚ずつ配布）`;
+      saveState();
+      closeBlindDrawModal();
+      renderAll();
+      showToast(`1人${perPlayer}枚ずつランダム配布しました！`);
+    }
+
+    // =========================================================================
+    // 8. ハーフ（前半9H）保存・リセット・LINE共有用コピー
+    // =========================================================================
     function confirmSaveFirstHalf() {
       openConfirmModal(
-        '前半9Hを記録＆リセット',
-        '現在のポイントを「前半9H」として保存し、すべての所持チップを場に戻して後半9Hへ進みますか？',
+        '前半9Hの結果を記録＆リセット',
+        '現在のスコアを「前半9H」として保存し、後半9Hスタート用にチップの所持状況をすべてクリアします。よろしいですか？',
         () => {
           const stats = calculateRoundScores();
-          const pointsMap = {};
+          const scores = {};
           state.players.forEach(p => {
-            pointsMap[p.id] = stats[p.id].finalPoints;
+            scores[p.id] = stats[p.id] ? stats[p.id].finalPoints : 0;
           });
-          const now = new Date();
-          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          state.firstHalfRecord = { pointsMap, savedAt: timeStr };
-          state.chips.forEach(c => c.ownerId = null);
+          state.firstHalfRecord = {
+            savedAt: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }),
+            scores
+          };
+          state.chips.forEach(c => { c.ownerId = null; });
           state.history = [];
-          state.lastLog = '前半9Hを記録し、後半スタート準備完了！';
+          state.lastLog = '前半9Hを記録し、後半をスタートしました';
+          settleView = 'total';
           saveState();
           renderAll();
-          showToast('前半9Hを記録しました');
-        }
+          showToast('前半9Hの結果を保存しました！');
+        },
+        '記録してリセット'
       );
     }
 
     function confirmResetChipsOnly() {
       openConfirmModal(
-        '所持チップをクリア',
-        'すべてのチップの所持者を「なし（場）」に戻しますか？（プレーヤーや設定は保持されます）',
+        '所持チップのクリア',
+        '現在プレーヤーが持っているチップをすべて「未所持」に戻しますか？',
         () => {
-          state.chips.forEach(c => c.ownerId = null);
-          state.history = [];
-          state.lastLog = 'すべての所持チップをクリアしました';
+          pushHistory();
+          state.chips.forEach(c => { c.ownerId = null; });
+          state.lastLog = '所持チップをすべてクリアしました';
           saveState();
           renderAll();
           showToast('所持チップをクリアしました');
-        }
+        },
+        'クリアする'
       );
     }
 
     function confirmClearFirstHalf() {
       openConfirmModal(
-        '前半9Hの記録を削除',
+        '前半9H記録の削除',
         '保存されている前半9Hのスコア記録を削除しますか？',
         () => {
           state.firstHalfRecord = null;
@@ -2037,252 +1816,698 @@
           saveState();
           renderAll();
           showToast('前半9Hの記録を削除しました');
-        }
+        },
+        '削除する',
+        true
       );
     }
 
     function copyResultText() {
-      const stats = calculateRoundScores();
-      const isTotal = settleView === 'total' && !!state.firstHalfRecord;
-      const balances = state.players.map(p => {
-        const curr = stats[p.id].finalPoints;
-        const first = isTotal ? (state.firstHalfRecord.pointsMap[p.id] || 0) : 0;
-        return { id: p.id, name: p.name, points: isTotal ? (first + curr) : curr };
-      });
-      const sorted = [...balances].sort((a, b) => b.points - a.points);
-      const transfers = calculateMinTransfers(balances);
+      const roundStats = calculateRoundScores();
+      const useTotal = Boolean(state.firstHalfRecord && settleView === 'total');
+      const lines = [];
+      lines.push(`⛳ Vegas Golf 精算結果（${useTotal ? '前半＋後半 18H合算' : '現在ラウンド'}）`);
+      lines.push('━━━━━━━━━━━━━━');
 
-      let text = `⛳ ベガスゴルフ精算結果${isTotal ? '（18H合算）' : ''}\n`;
-      text += `━━━━━━━━━━━━\n`;
-      sorted.forEach((b, i) => {
-        text += `${i + 1}位 ${b.name}：${formatPointValue(b.points, true)}\n`;
-        if (!isTotal) {
-          const st = stats[b.id];
-          const heldList = [
-            ...st.heldChips.map(c => `${formatChipLabel(c, ' ')}${c.multiplier > 1 ? `×${c.multiplier}` : ''}`),
-            ...st.eventChips.map(c => `🍺${formatChipLabel(c, ' ')}`)
-          ];
-          if (heldList.length > 0) {
-            text += `  所持：${heldList.join(' / ')}\n`;
-          }
+      const balances = state.players.map(p => {
+        const cur = roundStats[p.id] ? roundStats[p.id].finalPoints : 0;
+        const fh = (useTotal && state.firstHalfRecord && state.firstHalfRecord.scores[p.id]) || 0;
+        return {
+          player: p,
+          cur,
+          fh,
+          points: cur + fh,
+          stats: roundStats[p.id]
+        };
+      }).sort((a, b) => b.points - a.points);
+
+      balances.forEach((b, idx) => {
+        const rank = idx + 1;
+        const ptText = formatPointValue(b.points, true);
+        if (useTotal) {
+          lines.push(`${rank}位 ${b.player.name}：${ptText}（前半:${formatPointValue(b.fh, true)} / 後半:${formatPointValue(b.cur, true)}）`);
+        } else {
+          const heldNames = [...b.stats.heldChips, ...b.stats.eventChips]
+            .map(c => c.en)
+            .join(', ');
+          lines.push(`${rank}位 ${b.player.name}：${ptText}${heldNames ? ` [${heldNames}]` : ''}`);
         }
       });
-      text += `\n💸 精算ガイド\n`;
+
+      const transfers = calculateMinTransfers(balances.map(b => ({ name: b.player.name, points: b.points })));
+      lines.push('━━━━━━━━━━━━━━');
       if (transfers.length === 0) {
-        text += `やり取りなし（全員±0）\n`;
+        lines.push('💸 精算：全員 ±0 で移動なし');
       } else {
+        lines.push('💸 精算ガイド：');
         transfers.forEach(t => {
-          text += `・${t.from} ➔ ${t.to}：${formatPointValue(t.points, false)}\n`;
+          lines.push(`・${t.from} ➔ ${t.to}：${formatPointValue(t.points, false)}`);
         });
       }
 
-      // iFrame環境でも動作する execCommand('copy') を使用
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('結果をコピーしました！LINE等に貼り付けできます'))
+          .catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('精算結果をコピーしました！');
+        showToast('結果をコピーしました！LINE等に貼り付けできます');
       } catch (e) {
         showToast('コピーに失敗しました');
       }
-      document.body.removeChild(ta);
+      ta.remove();
     }
 
-    // --- 設定タブ機能 ---
+    // =========================================================================
+    // 9. 設定操作（プレーヤー・レート・プリセット・カスタムチップ・Wild Card）
+    // =========================================================================
     function addPlayer() {
-      if (state.players.length >= 4) return;
-      const names = ['Aさん', 'Bさん', 'Cさん', 'Dさん'];
-      const nextName = names[state.players.length] || `プレーヤー${state.players.length + 1}`;
-      state.players.push({ id: 'p_' + Date.now(), name: nextName });
+      if (state.players.length >= 4) {
+        showToast('プレーヤーは最大4人までです');
+        return;
+      }
+      const labels = ['Aさん', 'Bさん', 'Cさん', 'Dさん'];
+      const nextId = 'p' + Date.now();
+      const defaultName = labels[state.players.length] || `P${state.players.length + 1}`;
+      state.players.push({ id: nextId, name: defaultName });
       saveState();
       renderAll();
     }
 
-    function renamePlayer(pid, newName) {
-      const p = state.players.find(x => x.id === pid);
-      if (!p) return;
-      p.name = (newName || '').trim() || 'プレーヤー';
-      saveState();
-      renderAll();
-    }
-
-    function removePlayer(pid) {
-      if (state.players.length <= 2) return;
-      state.players = state.players.filter(p => p.id !== pid);
+    function removePlayer(playerId) {
+      if (state.players.length <= 2) {
+        showToast('最低2人のプレーヤーが必要です');
+        return;
+      }
+      state.players = state.players.filter(p => p.id !== playerId);
       state.chips.forEach(c => {
-        if (c.ownerId === pid) c.ownerId = null;
+        if (c.ownerId === playerId) c.ownerId = null;
       });
-      if (playerFilterId === pid) playerFilterId = null;
+      if (playerFilterId === playerId) playerFilterId = null;
+      saveState();
+      renderAll();
+    }
+
+    function updatePlayerName(playerId, newName) {
+      const p = state.players.find(pl => pl.id === playerId);
+      if (!p) return;
+      const trimmed = String(newName || '').trim();
+      if (trimmed) p.name = trimmed;
       saveState();
       renderAll();
     }
 
     function updateUnitSettings() {
-      const mult = parseInt(document.getElementById('setting-unit-mult').value, 10);
-      const label = (document.getElementById('setting-unit-label').value || '').trim();
-      state.unitMultiplier = (!isNaN(mult) && mult >= 1) ? mult : 1;
-      state.unitLabel = label || 'pt';
+      const multEl = document.getElementById('setting-unit-mult');
+      const labelEl = document.getElementById('setting-unit-label');
+      const mult = Math.max(1, parseInt(multEl.value, 10) || 1);
+      const label = String(labelEl.value || 'pt').trim() || 'pt';
+      state.unitMultiplier = mult;
+      state.unitLabel = label;
       saveState();
       renderAll();
+      showToast(`1pt = ${mult}${label} に設定しました`);
     }
 
     function applyPreset(presetKey) {
       if (presetKey === 'allin') {
-        state.chips.forEach(c => c.enabled = true);
-        showToast('全チップをONにしました');
+        state.chips.forEach(c => { c.enabled = true; });
       } else {
-        const list = PRESETS[presetKey] || [];
+        const targetIds = PRESETS[presetKey] || [];
         state.chips.forEach(c => {
-          c.enabled = list.includes(c.id);
+          c.enabled = c.isCustom ? c.enabled : targetIds.includes(c.id);
           if (!c.enabled) c.ownerId = null;
         });
-        if (presetKey === 'photo26') {
-          showToast('写真のオールイン標準26枚に合わせました');
-        } else {
-          showToast(presetKey === 'classic' ? '定番12枚に切り替えました' : 'エンジョイ18枚に切り替えました');
-        }
       }
       saveState();
       renderAll();
+      const count = state.chips.filter(c => c.enabled).length;
+      showToast(`プリセットを適用しました（${count}枚ON）`);
+    }
+
+    function addCustomChip() {
+      const enInput = document.getElementById('custom-name-en');
+      const jaInput = document.getElementById('custom-name-ja');
+      const descInput = document.getElementById('custom-desc');
+      const catSelect = document.getElementById('custom-cat');
+      const multSelect = document.getElementById('custom-mult');
+
+      const rawEn = String(enInput.value || '').trim();
+      const ja = String(jaInput.value || '').trim();
+      const desc = String(descInput.value || '').trim() || 'オリジナルルール';
+      const category = catSelect.value === 'negative' ? 'negative' : 'positive';
+      const multiplier = Math.max(1, parseInt(multSelect.value, 10) || 1);
+
+      if (!ja && !rawEn) {
+        showToast('チップ名（英語または日本語）を入力してください');
+        return;
+      }
+
+      const en = rawEn || ja;
+      const jaFinal = ja || rawEn;
+      const id = 'custom_' + Date.now();
+
+      state.chips.push({
+        id,
+        en,
+        ja: jaFinal,
+        category,
+        multiplier,
+        desc,
+        enabled: true,
+        ownerId: null,
+        isEvent: false,
+        isWild: false,
+        isCustom: true
+      });
+
+      enInput.value = '';
+      jaInput.value = '';
+      descInput.value = '';
+      saveState();
+      renderAll();
+      loadChipsFromGitHubFolder(false, false);
+      showToast(`「${en}　${jaFinal}」を追加しました！`);
+    }
+
+    function deleteCustomChip(chipId) {
+      const chip = state.chips.find(c => c.id === chipId && c.isCustom);
+      if (!chip) return;
+      openConfirmModal(
+        'カスタムチップの削除',
+        `「${formatChipLabel(chip)}」を削除しますか？`,
+        () => {
+          state.chips = state.chips.filter(c => c.id !== chipId);
+          saveState();
+          renderAll();
+          showToast('カスタムチップを削除しました');
+        },
+        '削除する',
+        true
+      );
     }
 
     function toggleChipEnabled(chipId) {
-      const c = state.chips.find(x => x.id === chipId);
-      if (!c) return;
-      c.enabled = !c.enabled;
-      if (!c.enabled) c.ownerId = null;
+      const chip = state.chips.find(c => c.id === chipId);
+      if (!chip) return;
+      chip.enabled = !chip.enabled;
+      if (!chip.enabled) chip.ownerId = null;
       saveState();
       renderAll();
     }
 
     function changeChipMultiplier(chipId, val) {
-      const c = state.chips.find(x => x.id === chipId);
-      if (!c) return;
-      c.multiplier = parseInt(val, 10) || 1;
+      const chip = state.chips.find(c => c.id === chipId);
+      if (!chip) return;
+      const maxMult = chip.isWild ? 5 : 5;
+      const m = Math.min(maxMult, Math.max(1, parseInt(val, 10) || 1));
+      chip.multiplier = m;
       saveState();
       renderAll();
     }
 
-    function toggleWildCategory(chipId) {
-      const c = state.chips.find(x => x.id === chipId);
-      if (!c) return;
-      c.category = c.category === 'positive' ? 'negative' : 'positive';
+    function changeWildCategory(chipId, cat) {
+      const chip = state.chips.find(c => c.id === chipId);
+      if (!chip) return;
+      chip.category = cat === 'negative' ? 'negative' : 'positive';
       saveState();
       renderAll();
     }
 
-    function editChipField(chipId, field, value) {
-      const c = state.chips.find(x => x.id === chipId);
-      if (!c) return;
-      c[field] = value.trim() || c[field];
+    function updateWildText(chipId, field, val) {
+      const chip = state.chips.find(c => c.id === chipId);
+      if (!chip) return;
+      const trimmed = String(val || '').trim();
+      if (field === 'ja' && trimmed) chip.ja = trimmed;
+      if (field === 'desc') chip.desc = trimmed || 'スタート前にプラス／マイナスと条件を自由に設定';
       saveState();
       renderAll();
-    }
-
-    function addCustomChip() {
-      const en = (document.getElementById('custom-name-en').value || '').trim() || 'Custom';
-      const ja = (document.getElementById('custom-name-ja').value || '').trim();
-      const desc = (document.getElementById('custom-desc').value || '').trim() || 'カスタム条件';
-      const cat = document.getElementById('custom-cat').value;
-      const mult = parseInt(document.getElementById('custom-mult').value, 10) || 1;
-
-      if (!ja) {
-        showToast('日本語名を入力してください');
-        return;
-      }
-
-      state.chips.push({
-        id: 'custom_' + Date.now(),
-        en,
-        ja,
-        category: cat,
-        multiplier: mult,
-        desc,
-        enabled: true,
-        ownerId: null,
-        isCustom: true
-      });
-
-      document.getElementById('custom-name-en').value = '';
-      document.getElementById('custom-name-ja').value = '';
-      document.getElementById('custom-desc').value = '';
-      saveState();
-      renderAll();
-      showToast(`「${en}　${ja}」を追加しました！`);
-    }
-
-    function deleteCustomChip(chipId) {
-      state.chips = state.chips.filter(c => c.id !== chipId);
-      saveState();
-      renderAll();
-      showToast('カスタムチップを削除しました');
     }
 
     function confirmFullReset() {
       openConfirmModal(
-        'すべてのデータを初期化',
-        'プレーヤー名・所持チップ・カスタムチップ・前半記録をすべて初期状態に戻します。よろしいですか？',
+        '全データの初期化',
+        'プレーヤー名・所持チップ・前半9H記録・カスタム設定をすべて初期状態にリセットします。よろしいですか？',
         () => {
           state = createInitialState();
           playerFilterId = null;
+          categoryFilter = 'all';
           settleView = 'current';
           saveState();
           renderAll();
           showToast('すべてのデータを初期化しました');
-        }
+        },
+        '初期化する',
+        true
       );
     }
 
     // =========================================================================
-    // 6. ユーティリティ（モーダル・トースト・エスケープ）
+    // 10. 確認モーダル＆トースト通知
     // =========================================================================
-    function openConfirmModal(title, message, onOk) {
+    function openConfirmModal(title, message, onOk, okLabel = '実行する', isDanger = false) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okLabel;
+      okBtn.className = isDanger
+        ? 'min-h-[44px] rounded-xl bg-red-600 text-white font-extrabold text-sm active:scale-95 transition'
+        : 'min-h-[44px] rounded-xl bg-[#14532d] text-white font-extrabold text-sm active:scale-95 transition';
       confirmCallback = onOk;
-      document.getElementById('confirm-ok-btn').onclick = () => {
+      okBtn.onclick = () => {
         const cb = confirmCallback;
         closeConfirmModal();
-        if (cb) cb();
+        if (typeof cb === 'function') cb();
       };
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
 
     function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.add('hidden');
       confirmCallback = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
     }
 
-    let toastTimer = null;
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      document.getElementById('toast-inner').textContent = msg;
-      el.classList.remove('opacity-0');
-      el.classList.add('opacity-100');
-      clearTimeout(toastTimer);
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      if (!toast || !inner) return;
+      inner.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100');
-        el.classList.add('opacity-0');
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
       }, 2200);
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    // =========================================================================
+    // 11. 画面描画（スコアボード / プレー中 / 精算・結果 / 設定・チップ）
+    // =========================================================================
+    function renderAll() {
+      const roundStats = calculateRoundScores();
+      const undoBtn = document.getElementById('btn-undo');
+      if (undoBtn) {
+        undoBtn.disabled = !(state.history && state.history.length > 0);
+      }
+      renderScoreboard(roundStats);
+      renderPlayTab(roundStats);
+      renderSettleTab(roundStats);
+      renderSettingsTab();
     }
 
-    // 初期描画
+    function renderScoreboard(roundStats) {
+      const grid = document.getElementById('scoreboard-grid');
+      if (!grid) return;
+      const cols = state.players.length;
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+
+      grid.innerHTML = state.players.map(p => {
+        const st = roundStats[p.id];
+        const pts = st.finalPoints;
+        const selected = playerFilterId === p.id;
+        const ptColor = pts > 0 ? 'text-emerald-300' : (pts < 0 ? 'text-rose-300' : 'text-white');
+        const miniChips = [...st.heldChips, ...st.eventChips]
+          .slice(0, 4)
+          .map(c => renderChipAvatar(c, 'xs'))
+          .join('');
+        const extraCount = (st.heldChips.length + st.eventChips.length) - 4;
+
+        return `
+          <button onclick="togglePlayerFilter('${p.id}')" class="rounded-xl px-2 py-1.5 text-left transition active:scale-95 border ${
+            selected
+              ? 'bg-amber-400/25 border-amber-300 ring-2 ring-amber-300'
+              : 'bg-white/10 border-white/15 hover:bg-white/15'
+          }">
+            <div class="text-[11px] font-extrabold text-white truncate">${escapeHtml(p.name)}</div>
+            <div class="text-sm font-black leading-tight mt-0.5 ${ptColor}">${formatPointValue(pts, true)}</div>
+            <div class="flex items-center justify-between mt-1 min-h-[18px]">
+              <span class="text-[10px] font-bold text-white/80">+${st.posPoints}/-${st.negPoints}</span>
+              <div class="flex items-center -space-x-1">
+                ${miniChips}
+                ${extraCount > 0 ? `<span class="pl-1.5 text-[9px] font-extrabold text-amber-200">+${extraCount}</span>` : ''}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPlayTab(roundStats = null) {
+      const logEl = document.getElementById('recent-log-text');
+      if (logEl) logEl.textContent = state.lastLog || 'チップをタップして所持者を変更できます';
+
+      const filterBadge = document.getElementById('active-filter-badge');
+      if (filterBadge) {
+        if (playerFilterId) {
+          const fp = state.players.find(p => p.id === playerFilterId);
+          filterBadge.textContent = `${fp ? fp.name : ''} 絞込解除 ✕`;
+          filterBadge.classList.remove('hidden');
+        } else {
+          filterBadge.classList.add('hidden');
+        }
+      }
+
+      const query = String((document.getElementById('chip-search') || {}).value || '').trim().toLowerCase();
+      const listEl = document.getElementById('chip-list');
+      if (!listEl) return;
+
+      const filtered = state.chips.filter(c => {
+        if (!c.enabled) return false;
+        if (playerFilterId && c.ownerId !== playerFilterId) return false;
+        if (categoryFilter === 'positive' && c.category !== 'positive') return false;
+        if (categoryFilter === 'negative' && c.category !== 'negative') return false;
+        if (categoryFilter === 'owned' && !c.ownerId) return false;
+        if (query) {
+          const hay = `${c.en} ${c.ja} ${c.desc}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-2">
+            <p class="text-sm font-extrabold text-slate-700">該当するチップがありません</p>
+            <p class="text-xs text-slate-500">検索ワードやフィルター条件を変更してください</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(chip => {
+        const owner = state.players.find(p => p.id === chip.ownerId);
+        const isPos = chip.category === 'positive';
+        const rateBadge = chip.isEvent
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">EVENT</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${
+              isPos ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-900'
+            }">${isPos ? '＋' : 'ー'}${chip.multiplier}</span>`;
+
+        const ownerBadge = owner
+          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold shadow-sm ${
+              chip.isEvent
+                ? 'bg-amber-500 text-slate-950'
+                : (isPos ? 'bg-red-600 text-white' : 'bg-blue-800 text-white')
+            }">${escapeHtml(owner.name)}</span>`
+          : `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold">未所持</span>`;
+
+        return `
+          <button onclick="openAssignModal('${chip.id}')" class="w-full bg-white hover:bg-slate-50 active:scale-[0.99] rounded-2xl p-3 border ${
+            owner ? (isPos ? 'border-red-300' : 'border-blue-300') : 'border-slate-200'
+          } shadow-sm flex items-center gap-3 text-left transition">
+            ${renderChipAvatar(chip, 'md')}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${rateBadge}
+                <span class="text-sm font-extrabold text-slate-900 leading-tight">${escapeHtml(chip.en)}</span>
+                <span class="text-xs font-bold text-slate-500 leading-tight">${escapeHtml(chip.ja)}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-1">${escapeHtml(chip.desc)}</p>
+            </div>
+            <div class="shrink-0">
+              ${ownerBadge}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSettleTab(roundStats = null) {
+      const stats = roundStats || calculateRoundScores();
+      const hasFirstHalf = Boolean(state.firstHalfRecord);
+
+      const toggleWrap = document.getElementById('half-toggle-container');
+      const clearWrap = document.getElementById('first-half-clear-wrap');
+      const fhStatus = document.getElementById('first-half-status');
+
+      if (toggleWrap) toggleWrap.classList.toggle('hidden', !hasFirstHalf);
+      if (clearWrap) clearWrap.classList.toggle('hidden', !hasFirstHalf);
+      if (fhStatus) {
+        fhStatus.textContent = hasFirstHalf
+          ? `前半保存済（${state.firstHalfRecord.savedAt}）`
+          : '前半未保存';
+      }
+
+      if (!hasFirstHalf && settleView === 'total') {
+        settleView = 'current';
+      }
+
+      const btnCur = document.getElementById('btn-view-current');
+      const btnTot = document.getElementById('btn-view-total');
+      if (btnCur && btnTot) {
+        const isCur = settleView === 'current';
+        btnCur.className = `flex-1 min-h-[40px] rounded-lg text-xs font-extrabold transition ${isCur ? 'bg-[#14532d] text-white' : 'text-slate-700 bg-slate-100'}`;
+        btnTot.className = `flex-1 min-h-[40px] rounded-lg text-xs font-extrabold transition ${!isCur ? 'bg-[#14532d] text-white' : 'text-slate-700 bg-slate-100'}`;
+      }
+
+      const useTotal = hasFirstHalf && settleView === 'total';
+      const titleEl = document.getElementById('settle-title');
+      if (titleEl) {
+        titleEl.textContent = useTotal ? '前半＋後半（18H合算）精算結果' : '現在のラウンド精算結果';
+      }
+
+      const unitBadge = document.getElementById('settle-unit-badge');
+      if (unitBadge) {
+        unitBadge.textContent = `1pt = ${state.unitMultiplier}${state.unitLabel}`;
+      }
+
+      const rows = state.players.map(p => {
+        const st = stats[p.id];
+        const curPts = st ? st.finalPoints : 0;
+        const fhPts = (useTotal && state.firstHalfRecord && state.firstHalfRecord.scores[p.id]) || 0;
+        return {
+          player: p,
+          st,
+          curPts,
+          fhPts,
+          totalPts: curPts + fhPts
+        };
+      }).sort((a, b) => b.totalPts - a.totalPts);
+
+      const playersListEl = document.getElementById('settle-players-list');
+      if (playersListEl) {
+        playersListEl.innerHTML = rows.map((r, idx) => {
+          const ptColor = r.totalPts > 0 ? 'text-emerald-700' : (r.totalPts < 0 ? 'text-rose-700' : 'text-slate-700');
+          const heldBadges = [...r.st.heldChips, ...r.st.eventChips].map(c => {
+            const isPos = c.category === 'positive';
+            const cls = c.isEvent
+              ? 'bg-amber-100 text-amber-900 border-amber-300'
+              : (isPos ? 'bg-red-50 text-red-800 border-red-200' : 'bg-blue-50 text-blue-900 border-blue-200');
+            return `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${cls}">
+                ${escapeHtml(c.en)} <span class="opacity-75 text-[10px]">${escapeHtml(c.ja)}</span>
+              </span>
+            `;
+          }).join('');
+
+          return `
+            <div class="p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+                  <span class="text-sm font-extrabold text-slate-900">${escapeHtml(r.player.name)}</span>
+                </div>
+                <div class="text-right">
+                  <div class="text-base font-black ${ptColor}">${formatPointValue(r.totalPts, true)}</div>
+                  ${useTotal
+                    ? `<div class="text-[10px] font-bold text-slate-500">前半 ${formatPointValue(r.fhPts, true)} / 後半 ${formatPointValue(r.curPts, true)}</div>`
+                    : `<div class="text-[10px] font-bold text-slate-500">正味 ${r.st.netChips >= 0 ? '+' : ''}${r.st.netChips}枚（+${r.st.posPoints} / -${r.st.negPoints}）</div>`
+                  }
+                </div>
+              </div>
+              ${heldBadges ? `<div class="flex flex-wrap gap-1 pt-0.5">${heldBadges}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const transfers = calculateMinTransfers(rows.map(r => ({ name: r.player.name, points: r.totalPts })));
+      const transfersEl = document.getElementById('settle-transfers-list');
+      if (transfersEl) {
+        if (transfers.length === 0) {
+          transfersEl.innerHTML = `<p class="text-xs font-bold text-slate-500 text-center py-2">現在、全員 ±0 のため精算の移動はありません</p>`;
+        } else {
+          transfersEl.innerHTML = transfers.map(t => `
+            <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3.5 py-2.5 border border-slate-200">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-slate-800">
+                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800">${escapeHtml(t.from)}</span>
+                <span class="text-slate-400">➔</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">${escapeHtml(t.to)}</span>
+              </div>
+              <span class="text-sm font-black text-slate-900">${formatPointValue(t.points, false)}</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function renderSettingsTab() {
+      // プレーヤー一覧
+      const addBtn = document.getElementById('btn-add-player');
+      if (addBtn) {
+        addBtn.disabled = state.players.length >= 4;
+        addBtn.classList.toggle('opacity-40', state.players.length >= 4);
+      }
+
+      const playersEl = document.getElementById('settings-players-list');
+      if (playersEl) {
+        playersEl.innerHTML = state.players.map((p, idx) => `
+          <div class="flex items-center gap-2">
+            <span class="w-6 text-xs font-extrabold text-slate-500 text-center">${idx + 1}</span>
+            <input type="text" value="${escapeHtml(p.name)}" onchange="updatePlayerName('${p.id}', this.value)" maxlength="12" class="flex-1 min-h-[40px] px-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-900" />
+            ${state.players.length > 2
+              ? `<button onclick="removePlayer('${p.id}')" class="min-h-[40px] px-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-extrabold">削除</button>`
+              : ''
+            }
+          </div>
+        `).join('');
+      }
+
+      // レート設定
+      const multInput = document.getElementById('setting-unit-mult');
+      const labelInput = document.getElementById('setting-unit-label');
+      if (multInput && document.activeElement !== multInput) multInput.value = state.unitMultiplier || 1;
+      if (labelInput && document.activeElement !== labelInput) labelInput.value = state.unitLabel || 'pt';
+
+      // 有効チップ枚数
+      const enabledCount = state.chips.filter(c => c.enabled).length;
+      const countEl = document.getElementById('enabled-chip-count');
+      if (countEl) countEl.textContent = `${enabledCount}枚ON`;
+
+      // チップ個別設定リスト
+      const chipsListEl = document.getElementById('settings-chips-list');
+      if (chipsListEl) {
+        chipsListEl.innerHTML = state.chips.map(chip => {
+          const isPos = chip.category === 'positive';
+          const badgeColor = chip.isEvent
+            ? 'bg-amber-100 text-amber-900'
+            : (isPos ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-900');
+          const catText = chip.isEvent ? 'EVENT' : (isPos ? '＋' : 'ー');
+
+          // Wild Card は ×1〜×5 まで選択可能
+          const multList = chip.isWild ? [1, 2, 3, 4, 5] : [1, 2, 3];
+          const multOptionsHtml = multList
+            .map(m => `<option value="${m}" ${chip.multiplier === m ? 'selected' : ''}>×${m}</option>`)
+            .join('');
+
+          const wildEditor = chip.isWild ? `
+            <div class="mt-2 ml-7 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold text-amber-900">属性:</span>
+                <select onchange="changeWildCategory('${chip.id}', this.value)" class="min-h-[32px] px-2 rounded-lg border border-amber-300 text-xs font-extrabold bg-white">
+                  <option value="positive" ${chip.category === 'positive' ? 'selected' : ''}>＋ ポジティブ</option>
+                  <option value="negative" ${chip.category === 'negative' ? 'selected' : ''}>ー ネガティブ</option>
+                </select>
+              </div>
+              <input type="text" value="${escapeHtml(chip.desc)}" onchange="updateWildText('${chip.id}', 'desc', this.value)" placeholder="ワイルドカードの条件を入力" class="w-full min-h-[34px] px-2.5 rounded-lg border border-amber-300 text-xs font-medium bg-white" />
+            </div>
+          ` : '';
+
+          return `
+            <div class="py-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
+                  <input type="checkbox" ${chip.enabled ? 'checked' : ''} onchange="toggleChipEnabled('${chip.id}')" class="w-5 h-5 accent-[#14532d] rounded shrink-0" />
+                  ${renderChipAvatar(chip, 'sm')}
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${badgeColor}">${catText}</span>
+                  <div class="min-w-0 flex items-baseline gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(chip.en)}</span>
+                    <span class="text-[11px] font-bold text-slate-500">${escapeHtml(chip.ja)}</span>
+                  </div>
+                </label>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${!chip.isEvent ? `
+                    <select onchange="changeChipMultiplier('${chip.id}', this.value)" class="min-h-[34px] px-2 rounded-lg border border-slate-300 text-xs font-extrabold bg-white">
+                      ${multOptionsHtml}
+                    </select>
+                  ` : '<span class="text-[10px] font-bold text-slate-400 px-2">0倍</span>'}
+                  ${chip.isCustom ? `<button onclick="deleteCustomChip('${chip.id}')" class="min-w-[32px] min-h-[34px] rounded-lg bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200">🗑</button>` : ''}
+                </div>
+              </div>
+              ${wildEditor}
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderChipPhotoSettingsUI();
+    }
+
+    function renderChipPhotoSettingsUI() {
+      const statusEl = document.getElementById('chip-photo-status');
+      const manualActionsEl = document.getElementById('manual-photo-actions');
+      const previewGridEl = document.getElementById('chip-photo-preview-grid');
+      const filenameListEl = document.getElementById('chip-filename-list');
+
+      const repoCount = PHOTO_SHEET_GRID.filter(g => Boolean(repoChipUrls[g.id])).length;
+      const manualCount = Object.keys(chipImages || {}).length;
+
+      if (statusEl) {
+        if (isCheckingRepoChips) {
+          statusEl.textContent = 'chips読込中...';
+          statusEl.className = 'text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full shrink-0';
+        } else if (repoCount > 0) {
+          statusEl.textContent = `chips読込済 (${repoCount}/26)`;
+          statusEl.className = 'text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full shrink-0';
+        } else if (manualCount > 0) {
+          statusEl.textContent = `端末写真 (${manualCount}枚)`;
+          statusEl.className = 'text-[11px] font-bold text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-full shrink-0';
+        } else {
+          statusEl.textContent = '標準イラスト表示';
+          statusEl.className = 'text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full shrink-0';
+        }
+      }
+
+      if (manualActionsEl) {
+        manualActionsEl.classList.toggle('hidden', manualCount === 0 && Object.keys(sessionHighResPngs).length === 0);
+      }
+
+      if (previewGridEl) {
+        const anyLoaded = repoCount > 0 || manualCount > 0;
+        previewGridEl.classList.toggle('hidden', !anyLoaded);
+        if (anyLoaded) {
+          previewGridEl.innerHTML = PHOTO_SHEET_GRID.map(g => {
+            const chip = state.chips.find(c => c.id === g.id) || { id: g.id, en: g.fileEn, category: 'positive' };
+            return renderChipAvatar(chip, 'sm');
+          }).join('');
+        }
+      }
+
+      if (filenameListEl) {
+        filenameListEl.innerHTML = PHOTO_SHEET_GRID.map(g => {
+          const loaded = Boolean(repoChipUrls[g.id]);
+          const label = repoChipMatchedLabels[g.id] || `${g.fileEn}.png`;
+          return `
+            <div class="py-1.5 flex items-center justify-between gap-2">
+              <span class="font-mono text-slate-700 truncate">chips/${escapeHtml(label)}</span>
+              <span class="shrink-0 font-extrabold ${loaded ? 'text-emerald-700' : 'text-slate-400'}">
+                ${loaded ? '読込済✓' : '未検出'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 12. 起動時初期化
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      try { localStorage.removeItem('vegas_golf_chip_imgs_v1'); } catch (e) {}
-      loadCachedRepoChipMap();
       renderAll();
       loadChipsFromGitHubFolder(false, false);
     });
