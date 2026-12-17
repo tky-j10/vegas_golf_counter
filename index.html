@@ -112,6 +112,10 @@
           <h1 class="text-lg font-extrabold leading-tight tracking-tight">Vegas Golf</h1>
         </div>
         <div class="flex items-center gap-1.5">
+          <button id="btn-multiplayer" onclick="openMultiplayerModal()" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 text-white text-xs font-extrabold border border-emerald-300/40 transition flex items-center gap-1">
+            <span id="mp-header-dot">🌐</span>
+            <span id="mp-header-label">共有</span>
+          </button>
           <button id="btn-blind-draw" onclick="openBlindDrawModal()" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-extrabold shadow-sm transition flex items-center gap-1">
             🎲 <span>配布</span>
           </button>
@@ -577,6 +581,118 @@
     </div>
   </div>
 
+  <!-- ==================== モーダル：マルチプレイ（ルーム共有） ==================== -->
+  <div id="multiplayer-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3">
+    <div class="absolute inset-0 bg-black/60" onclick="closeMultiplayerModal()"></div>
+    <div class="relative w-full max-w-[420px] max-h-[90dvh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="bg-[#14532d] text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-sm font-extrabold">🌐 マルチプレイ（リアルタイム共有）</h3>
+          <p class="text-[10px] text-emerald-200 font-semibold">ゲームコードで全員のiPhoneを同期</p>
+        </div>
+        <button type="button" onclick="closeMultiplayerModal()" class="w-8 h-8 rounded-full bg-white/15 text-white font-extrabold text-sm">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3.5 overflow-y-auto">
+        <!-- クラウド接続ステータス＆自分の完全なユーザーID -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-slate-700">クラウド接続状態</span>
+            <span id="mp-cloud-status" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">初期化中...</span>
+          </div>
+          <div class="pt-1 border-t border-slate-200/80">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-slate-500">あなたのユーザーID</span>
+              <button type="button" onclick="copyMyUserId()" class="text-[10px] font-extrabold text-[#14532d] hover:underline">IDをコピー</button>
+            </div>
+            <div id="mp-user-id" class="mt-0.5 font-mono text-[11px] font-bold text-slate-800 break-all select-all">未接続</div>
+          </div>
+        </div>
+
+        <!-- GitHub Pages等の外部ホスト用 Firebase設定パネル（環境変数が無い場合のみ表示） -->
+        <div id="mp-firebase-setup-box" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-extrabold text-amber-950">⚙️ 外部サイト（GitHub Pages）用の接続設定</div>
+          <p class="text-[11px] text-amber-900 leading-relaxed">
+            GitHub Pages上でマルチプレイを使うには、無料データベース（Firebase Firestore）の設定JSONを下に貼り付けて接続してください（コード内の <code class="bg-amber-100 px-1 rounded font-mono">GITHUB_FIREBASE_CONFIG</code> に直接書き込むと全員の設定入力が不要になります）。
+          </p>
+          <textarea id="mp-firebase-config-input" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full p-2 rounded-lg border border-amber-300 bg-white font-mono text-[11px] text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+          <button type="button" onclick="applyCustomFirebaseConfig()" class="w-full min-h-[38px] rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold active:scale-95 transition">
+            設定を適用して接続する
+          </button>
+        </div>
+
+        <!-- 参加中ルーム表示パネル -->
+        <div id="mp-active-room-box" class="hidden bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              リアルタイム同期中
+            </span>
+            <span id="mp-member-count" class="text-[11px] font-extrabold bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded-full">1台参加中</span>
+          </div>
+
+          <div class="bg-white rounded-xl p-3 border border-emerald-200 text-center space-y-1">
+            <div class="text-[10px] font-bold text-slate-500">現在のゲームコード</div>
+            <div id="mp-active-code" class="font-mono text-2xl font-black tracking-widest text-[#14532d] select-all">------</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copyRoomCodeOnly()" class="min-h-[42px] px-2.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-extrabold active:scale-95 transition">
+              📋 コードをコピー
+            </button>
+            <button type="button" onclick="copyRoomInviteUrl()" class="min-h-[42px] px-2.5 rounded-xl bg-[#14532d] hover:bg-[#0f3f22] text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+              🔗 招待URLコピー
+            </button>
+          </div>
+
+          <div class="pt-1 border-t border-emerald-200/70 space-y-1">
+            <div class="text-[10px] font-extrabold text-emerald-900">参加中のユーザーID一覧</div>
+            <div id="mp-members-list" class="max-h-24 overflow-y-auto space-y-1">
+              <!-- JSで完全なuserId一覧を表示 -->
+            </div>
+          </div>
+
+          <button type="button" onclick="leaveMultiplayerRoom()" class="w-full min-h-[40px] rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold active:scale-95 transition">
+            ルームから退出する（ソロに戻る）
+          </button>
+        </div>
+
+        <!-- 未参加時のルーム作成・参加フォーム -->
+        <div id="mp-join-create-box" class="space-y-3">
+          <div class="bg-emerald-50/70 rounded-xl p-3.5 border border-emerald-200 space-y-2.5">
+            <div class="text-xs font-extrabold text-emerald-950">✨ 新しくルームを作る（幹事・ホスト）</div>
+            <p class="text-[11px] text-slate-600 leading-snug">
+              現在のプレーヤー名・チップ設定・スコアのまま共有ルームを作成します。
+            </p>
+            <div class="flex gap-2">
+              <input id="mp-create-code-input" type="text" maxlength="12" placeholder="任意コード（空欄で自動生成）" class="flex-1 min-h-[42px] px-3 rounded-xl border border-emerald-300 bg-white text-xs font-extrabold uppercase tracking-wider text-slate-900 placeholder-slate-400" />
+              <button type="button" onclick="createMultiplayerRoom()" class="min-h-[42px] px-4 rounded-xl bg-[#14532d] hover:bg-[#0f3f22] text-white text-xs font-extrabold shrink-0 shadow-sm active:scale-95 transition">
+                作成する
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-900">🔑 既存のルームに参加する（同伴者）</div>
+            <p class="text-[11px] text-slate-600 leading-snug">
+              共有されたゲームコードを入力すると、同じゲーム画面にリアルタイム接続します。
+            </p>
+            <div class="flex gap-2">
+              <input id="mp-join-code-input" type="text" maxlength="12" placeholder="例：VG4829" class="flex-1 min-h-[42px] px-3 rounded-xl border border-slate-300 bg-white text-sm font-black uppercase tracking-widest text-slate-900 placeholder-slate-400" />
+              <button type="button" onclick="joinMultiplayerRoom()" class="min-h-[42px] px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shrink-0 shadow-sm active:scale-95 transition">
+                参加する
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeMultiplayerModal()" class="w-full min-h-[42px] rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 確認モーダル ==================== -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/50" onclick="closeConfirmModal()"></div>
@@ -746,7 +862,7 @@
     };
 
     // =========================================================================
-    // 2. 状態管理・ストレージ保存
+    // 2. 状態管理・クラウド同期連携
     // =========================================================================
     function createInitialState() {
       return {
@@ -778,92 +894,69 @@
       };
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.players) || !Array.isArray(parsed.chips)) {
-          return createInitialState();
-        }
-        parsed.players.forEach(p => {
-          if (typeof p.handicap !== 'number' || !Number.isFinite(p.handicap)) {
-            p.handicap = 0;
-          }
-        });
-        const defaultMap = {};
-        DEFAULT_CHIPS.forEach(dc => { defaultMap[dc.id] = dc; });
-        parsed.chips.forEach(c => {
-          if (c.id === 'frustration') {
-            c.en = 'Frustration';
-            c.ja = '暴言・キレる';
-          } else if (!c.isCustom && !c.isWild && defaultMap[c.id]) {
-            c.en = defaultMap[c.id].en;
-            c.ja = defaultMap[c.id].ja;
-          }
-          if (!c.isCustom && !c.isWild && defaultMap[c.id]) {
-            c.desc = defaultMap[c.id].desc;
-          }
-          if (typeof c.drawEnabled !== 'boolean') {
-            c.drawEnabled = !c.isEvent;
-          }
-        });
-        DEFAULT_CHIPS.forEach(dc => {
-          if (!parsed.chips.some(c => c.id === dc.id)) {
-            parsed.chips.push({
-              id: dc.id,
-              en: dc.en,
-              ja: dc.ja,
-              category: dc.category,
-              multiplier: dc.multiplier,
-              desc: dc.desc,
-              enabled: dc.defaultEnabled !== false,
-              drawEnabled: !dc.isEvent,
-              ownerId: null,
-              isEvent: !!dc.isEvent,
-              isWild: !!dc.isWild,
-              isCustom: false
-            });
-          }
-        });
-        return {
-          ...createInitialState(),
-          ...parsed
-        };
-      } catch (e) {
+    function normalizeIncomingState(parsed) {
+      if (!parsed || !Array.isArray(parsed.players) || !Array.isArray(parsed.chips)) {
         return createInitialState();
       }
+      parsed.players.forEach(p => {
+        if (typeof p.handicap !== 'number' || !Number.isFinite(p.handicap)) {
+          p.handicap = 0;
+        }
+      });
+      const defaultMap = {};
+      DEFAULT_CHIPS.forEach(dc => { defaultMap[dc.id] = dc; });
+      parsed.chips.forEach(c => {
+        if (c.id === 'frustration') {
+          c.en = 'Frustration';
+          c.ja = '暴言・キレる';
+        } else if (!c.isCustom && !c.isWild && defaultMap[c.id]) {
+          c.en = defaultMap[c.id].en;
+          c.ja = defaultMap[c.id].ja;
+        }
+        if (!c.isCustom && !c.isWild && defaultMap[c.id]) {
+          c.desc = defaultMap[c.id].desc;
+        }
+        if (typeof c.drawEnabled !== 'boolean') {
+          c.drawEnabled = !c.isEvent;
+        }
+      });
+      DEFAULT_CHIPS.forEach(dc => {
+        if (!parsed.chips.some(c => c.id === dc.id)) {
+          parsed.chips.push({
+            id: dc.id,
+            en: dc.en,
+            ja: dc.ja,
+            category: dc.category,
+            multiplier: dc.multiplier,
+            desc: dc.desc,
+            enabled: dc.defaultEnabled !== false,
+            drawEnabled: !dc.isEvent,
+            ownerId: null,
+            isEvent: !!dc.isEvent,
+            isWild: !!dc.isWild,
+            isCustom: false
+          });
+        }
+      });
+      return {
+        ...createInitialState(),
+        ...parsed
+      };
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('State save error:', e);
-      }
-    }
-
-    function loadChipImages() {
-      try {
-        const raw = localStorage.getItem(CHIP_IMAGES_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
+      if (typeof window.syncStateToCloud === 'function') {
+        window.syncStateToCloud();
       }
     }
 
     function saveChipImages(map) {
       chipImages = map;
-      try {
-        localStorage.setItem(CHIP_IMAGES_KEY, JSON.stringify(map));
-        return true;
-      } catch (e) {
-        return false;
-      }
+      return true;
     }
 
-    let state = loadState();
-    let chipImages = loadChipImages();
+    let state = createInitialState();
+    let chipImages = {};
     let repoChipUrls = {};
     let repoChipMatchedLabels = {};
     let isCheckingRepoChips = false;
@@ -1323,24 +1416,14 @@
       return null;
     }
 
+    let memoryRepoChipCache = null;
+
     function loadCachedRepoChipMap() {
-      try {
-        const raw = localStorage.getItem(REPO_CHIP_MAP_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.urls === 'object') return parsed;
-        return null;
-      } catch (e) {
-        return null;
-      }
+      return memoryRepoChipCache;
     }
 
     function saveCachedRepoChipMap(urls, labels) {
-      try {
-        localStorage.setItem(REPO_CHIP_MAP_KEY, JSON.stringify({ urls, labels, ts: Date.now() }));
-      } catch (e) {
-        // ignore quota errors
-      }
+      memoryRepoChipCache = { urls, labels, ts: Date.now() };
     }
 
     function probeImageUrl(url) {
@@ -1522,7 +1605,6 @@
         () => {
           sessionHighResPngs = {};
           chipImages = {};
-          try { localStorage.removeItem(CHIP_IMAGES_KEY); } catch (e) {}
           renderAll();
           showToast('端末内の手動切り出し画像を削除しました');
         },
@@ -3114,6 +3196,514 @@
     } else {
       initApp();
     }
+  </script>
+
+  <!-- ==================== マルチプレイ（Firebase Realtime Firestore Sync） ==================== -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ★ GitHub Pages等で公開して全員設定不要で使う場合は、Firebaseコンソールの設定をここに貼り付けてください
+    // 例: const GITHUB_FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
+    const GITHUB_FIREBASE_CONFIG = null;
+
+    const appId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'vegas-golf-allin';
+
+    let fbApp = null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let activeRoomCode = null;
+    let roomUnsubscribe = null;
+    let soloUnsubscribe = null;
+    let lastLocalMutationId = null;
+    let activeMembers = [];
+    let isApplyingRemote = false;
+
+    function normalizeRoomCode(raw) {
+      return String(raw || '')
+        .normalize('NFKC')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '')
+        .slice(0, 12);
+    }
+
+    function generateRandomRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = 'VG';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function copyTextSafe(text, successMsg) {
+      if (typeof fallbackCopyText === 'function') {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => showToast('コピーに失敗しました'));
+          } else {
+            showToast('コピーに失敗しました');
+          }
+        }
+        ta.remove();
+      }
+    }
+
+    function updateMultiplayerUI() {
+      const headerBtn = document.getElementById('btn-multiplayer');
+      const headerDot = document.getElementById('mp-header-dot');
+      const headerLabel = document.getElementById('mp-header-label');
+      const cloudStatus = document.getElementById('mp-cloud-status');
+      const userIdEl = document.getElementById('mp-user-id');
+      const setupBox = document.getElementById('mp-firebase-setup-box');
+      const activeBox = document.getElementById('mp-active-room-box');
+      const joinCreateBox = document.getElementById('mp-join-create-box');
+      const activeCodeEl = document.getElementById('mp-active-code');
+      const memberCountEl = document.getElementById('mp-member-count');
+      const membersListEl = document.getElementById('mp-members-list');
+
+      const isReady = Boolean(db && currentUser);
+
+      // ヘッダーボタン表示
+      if (headerBtn && headerDot && headerLabel) {
+        if (activeRoomCode) {
+          headerBtn.className = 'min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black shadow-sm active:scale-95 transition flex items-center gap-1';
+          headerDot.textContent = '🟢';
+          headerLabel.textContent = activeRoomCode;
+        } else {
+          headerBtn.className = 'min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 text-white text-xs font-extrabold border border-emerald-300/40 transition flex items-center gap-1';
+          headerDot.textContent = '🌐';
+          headerLabel.textContent = '共有';
+        }
+      }
+
+      // クラウド接続バッジ＆完全なuserId表示
+      if (cloudStatus) {
+        if (isReady) {
+          cloudStatus.textContent = activeRoomCode ? `ルーム同期中 (${activeRoomCode})` : '接続OK（スタンバイ）';
+          cloudStatus.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900';
+        } else if (!fbApp) {
+          cloudStatus.textContent = 'Firebase設定待ち';
+          cloudStatus.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        } else {
+          cloudStatus.textContent = '認証中...';
+          cloudStatus.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+        }
+      }
+
+      if (userIdEl) {
+        userIdEl.textContent = currentUser ? currentUser.uid : '未接続';
+      }
+
+      if (setupBox) {
+        setupBox.classList.toggle('hidden', Boolean(fbApp));
+      }
+
+      if (activeBox && joinCreateBox) {
+        const inRoom = Boolean(isReady && activeRoomCode);
+        activeBox.classList.toggle('hidden', !inRoom);
+        joinCreateBox.classList.toggle('hidden', inRoom || !fbApp);
+      }
+
+      if (activeCodeEl && activeRoomCode) {
+        activeCodeEl.textContent = activeRoomCode;
+      }
+
+      if (memberCountEl) {
+        const count = Math.max(1, activeMembers.length);
+        memberCountEl.textContent = `${count}人参加中`;
+      }
+
+      if (membersListEl) {
+        const list = activeMembers.length > 0 ? activeMembers : (currentUser ? [currentUser.uid] : []);
+        membersListEl.innerHTML = list.map(uid => {
+          const isMe = currentUser && uid === currentUser.uid;
+          return `
+            <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1 border border-emerald-200">
+              <span class="font-mono text-[10px] font-bold text-slate-700 break-all">${escapeHtml(uid)}</span>
+              ${isMe ? '<span class="shrink-0 text-[9px] font-extrabold bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded">あなた</span>' : ''}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function resolveInitialFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } catch (e) {
+          console.error('Firebase config parse error:', e);
+        }
+      }
+      if (GITHUB_FIREBASE_CONFIG && typeof GITHUB_FIREBASE_CONFIG === 'object') {
+        return GITHUB_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    async function initFirebaseWithConfig(configObj) {
+      if (!configObj) {
+        updateMultiplayerUI();
+        return false;
+      }
+      try {
+        fbApp = getApps().length > 0 ? getApps()[0] : initializeApp(configObj);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+
+        // RULE 3: 必ずクエリ前に認証を完了させる
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        onAuthStateChanged(auth, (u) => {
+          currentUser = u;
+          updateMultiplayerUI();
+        });
+
+        updateMultiplayerUI();
+
+        // URLパラメータ ?room=XXXX があれば自動参加、なければソロ保存データを復元
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = normalizeRoomCode(params.get('room'));
+        if (urlRoom) {
+          await connectToRoom(urlRoom, false);
+        } else {
+          startSoloCloudSync();
+        }
+        return true;
+      } catch (err) {
+        console.error('Firebase initialization failed:', err);
+        showToast('クラウド接続に失敗しました。設定を確認してください');
+        updateMultiplayerUI();
+        return false;
+      }
+    }
+
+    function getSoloDocRef() {
+      if (!db || !currentUser) return null;
+      return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'vegas_solo', 'current');
+    }
+
+    function getRoomDocRef(roomCode) {
+      if (!db || !currentUser || !roomCode) return null;
+      return doc(db, 'artifacts', appId, 'public', 'data', 'vegas_rooms', roomCode);
+    }
+
+    function startSoloCloudSync() {
+      if (!currentUser || !db || activeRoomCode) return;
+      if (soloUnsubscribe) {
+        soloUnsubscribe();
+        soloUnsubscribe = null;
+      }
+      const soloRef = getSoloDocRef();
+      if (!soloRef) return;
+
+      soloUnsubscribe = onSnapshot(
+        soloRef,
+        (snap) => {
+          if (activeRoomCode || !snap.exists()) return;
+          const data = snap.data();
+          if (!data || !data.stateJson) return;
+          if (data.mutationId && data.mutationId === lastLocalMutationId) return;
+          try {
+            const parsed = JSON.parse(data.stateJson);
+            isApplyingRemote = true;
+            state = normalizeIncomingState(parsed);
+            renderAll();
+          } catch (e) {
+            console.warn('Solo state parse error:', e);
+          } finally {
+            isApplyingRemote = false;
+          }
+        },
+        (err) => {
+          console.error('Solo snapshot error:', err);
+        }
+      );
+    }
+
+    async function pushCurrentStateToCloud() {
+      if (!currentUser || !db || isApplyingRemote) return;
+      const mutationId = `${currentUser.uid}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      lastLocalMutationId = mutationId;
+
+      const payloadJson = JSON.stringify(state);
+
+      try {
+        if (activeRoomCode) {
+          const roomRef = getRoomDocRef(activeRoomCode);
+          if (!roomRef) return;
+          const membersSet = new Set([...activeMembers, currentUser.uid]);
+          activeMembers = Array.from(membersSet);
+          await setDoc(roomRef, {
+            roomCode: activeRoomCode,
+            stateJson: payloadJson,
+            mutationId,
+            updatedBy: currentUser.uid,
+            updatedAt: Date.now(),
+            lastLog: state.lastLog || '',
+            members: activeMembers
+          }, { merge: true });
+        } else {
+          const soloRef = getSoloDocRef();
+          if (!soloRef) return;
+          await setDoc(soloRef, {
+            stateJson: payloadJson,
+            mutationId,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.error('Cloud save error:', err);
+      }
+    }
+
+    async function connectToRoom(code, isCreatingNew = false) {
+      if (!currentUser || !db) {
+        showToast('クラウド接続が完了していません');
+        return;
+      }
+      const cleanCode = normalizeRoomCode(code);
+      if (cleanCode.length < 3) {
+        showToast('3文字以上の英数字コードを入力してください');
+        return;
+      }
+
+      const roomRef = getRoomDocRef(cleanCode);
+      if (!roomRef) return;
+
+      try {
+        const existingSnap = await getDoc(roomRef);
+
+        if (!existingSnap.exists() && !isCreatingNew) {
+          // まだ存在しないコードに参加しようとした場合は現在の状態で新規作成して入室
+          isCreatingNew = true;
+        }
+
+        if (soloUnsubscribe) {
+          soloUnsubscribe();
+          soloUnsubscribe = null;
+        }
+        if (roomUnsubscribe) {
+          roomUnsubscribe();
+          roomUnsubscribe = null;
+        }
+
+        activeRoomCode = cleanCode;
+
+        if (isCreatingNew || !existingSnap.exists()) {
+          activeMembers = [currentUser.uid];
+          const mutationId = `${currentUser.uid}_${Date.now()}`;
+          lastLocalMutationId = mutationId;
+          await setDoc(roomRef, {
+            roomCode: cleanCode,
+            stateJson: JSON.stringify(state),
+            mutationId,
+            updatedBy: currentUser.uid,
+            updatedAt: Date.now(),
+            lastLog: state.lastLog || 'ルームを作成しました',
+            members: activeMembers
+          });
+        } else {
+          const existingData = existingSnap.data() || {};
+          const prevMembers = Array.isArray(existingData.members) ? existingData.members : [];
+          activeMembers = Array.from(new Set([...prevMembers, currentUser.uid]));
+          if (existingData.stateJson) {
+            try {
+              isApplyingRemote = true;
+              state = normalizeIncomingState(JSON.parse(existingData.stateJson));
+              renderAll();
+            } finally {
+              isApplyingRemote = false;
+            }
+          }
+          await setDoc(roomRef, { members: activeMembers }, { merge: true });
+        }
+
+        // URLクエリを更新（リロードやURL共有に便利）
+        try {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('room', cleanCode);
+          window.history.replaceState({}, '', nextUrl.toString());
+        } catch (e) {}
+
+        // リアルタイム監視開始（エラーコールバック必須）
+        roomUnsubscribe = onSnapshot(
+          roomRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (!data) return;
+
+            if (Array.isArray(data.members)) {
+              activeMembers = data.members;
+              if (currentUser && !activeMembers.includes(currentUser.uid)) {
+                activeMembers = [...activeMembers, currentUser.uid];
+                setDoc(roomRef, { members: activeMembers }, { merge: true }).catch(() => {});
+              }
+            }
+
+            updateMultiplayerUI();
+
+            if (data.mutationId && data.mutationId === lastLocalMutationId) {
+              return;
+            }
+
+            if (data.stateJson) {
+              try {
+                const prevLog = state.lastLog;
+                const parsed = JSON.parse(data.stateJson);
+                isApplyingRemote = true;
+                state = normalizeIncomingState(parsed);
+                renderAll();
+                if (state.lastLog && state.lastLog !== prevLog) {
+                  showToast(`🔄 ${state.lastLog}`);
+                }
+              } catch (e) {
+                console.error('Room state parse error:', e);
+              } finally {
+                isApplyingRemote = false;
+              }
+            }
+          },
+          (err) => {
+            console.error('Room onSnapshot error:', err);
+            showToast('ルーム同期中に通信エラーが発生しました');
+          }
+        );
+
+        updateMultiplayerUI();
+        showToast(`🌐 ルーム「${cleanCode}」に接続しました！`);
+      } catch (err) {
+        console.error('Join/Create room error:', err);
+        showToast('ルームへの接続に失敗しました');
+      }
+    }
+
+    // グローバル公開API
+    window.syncStateToCloud = () => {
+      pushCurrentStateToCloud();
+    };
+
+    window.openMultiplayerModal = () => {
+      updateMultiplayerUI();
+      document.getElementById('multiplayer-modal').classList.remove('hidden');
+    };
+
+    window.closeMultiplayerModal = () => {
+      document.getElementById('multiplayer-modal').classList.add('hidden');
+    };
+
+    window.createMultiplayerRoom = async () => {
+      const inp = document.getElementById('mp-create-code-input');
+      const customCode = normalizeRoomCode(inp ? inp.value : '');
+      const code = customCode.length >= 3 ? customCode : generateRandomRoomCode();
+      await connectToRoom(code, true);
+      if (inp) inp.value = '';
+    };
+
+    window.joinMultiplayerRoom = async () => {
+      const inp = document.getElementById('mp-join-code-input');
+      const code = normalizeRoomCode(inp ? inp.value : '');
+      if (code.length < 3) {
+        showToast('参加するゲームコード（3文字以上）を入力してください');
+        return;
+      }
+      await connectToRoom(code, false);
+      if (inp) inp.value = '';
+    };
+
+    window.leaveMultiplayerRoom = () => {
+      if (roomUnsubscribe) {
+        roomUnsubscribe();
+        roomUnsubscribe = null;
+      }
+      const prevCode = activeRoomCode;
+      activeRoomCode = null;
+      activeMembers = [];
+      try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.delete('room');
+        window.history.replaceState({}, '', nextUrl.toString());
+      } catch (e) {}
+      updateMultiplayerUI();
+      startSoloCloudSync();
+      pushCurrentStateToCloud();
+      showToast(`ルーム「${prevCode || ''}」から退出しました`);
+    };
+
+    window.copyRoomCodeOnly = () => {
+      if (!activeRoomCode) return;
+      copyTextSafe(activeRoomCode, `ゲームコード「${activeRoomCode}」をコピーしました`);
+    };
+
+    window.copyRoomInviteUrl = () => {
+      if (!activeRoomCode) return;
+      let inviteUrl = window.location.href;
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set('room', activeRoomCode);
+        inviteUrl = u.toString();
+      } catch (e) {}
+      const text = `⛳ Vegas Golf リアルタイム共有ルーム\nゲームコード：${activeRoomCode}\n参加URL：${inviteUrl}`;
+      copyTextSafe(text, 'LINE共有用の招待URL＆コードをコピーしました！');
+    };
+
+    window.copyMyUserId = () => {
+      if (!currentUser) {
+        showToast('まだユーザーIDが発行されていません');
+        return;
+      }
+      copyTextSafe(currentUser.uid, 'ユーザーIDをコピーしました');
+    };
+
+    window.applyCustomFirebaseConfig = async () => {
+      const box = document.getElementById('mp-firebase-config-input');
+      const raw = String(box ? box.value : '').trim();
+      if (!raw) {
+        showToast('Firebaseの設定JSONを入力してください');
+        return;
+      }
+      try {
+        // firebaseConfig = { ... } のようなJSコード貼り付けにも柔軟対応
+        const jsonLike = raw
+          .replace(/^[^{]*/, '')
+          .replace(/[^}]*$/, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"')
+          .replace(/,\s*}/g, '}');
+        const parsed = JSON.parse(jsonLike);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('apiKey または projectId が見つかりません');
+          return;
+        }
+        const ok = await initFirebaseWithConfig(parsed);
+        if (ok) showToast('クラウド接続に成功しました！ルームを作成できます');
+      } catch (e) {
+        console.error('Config parse error:', e);
+        showToast('設定の形式が正しくありません。JSON形式で貼り付けてください');
+      }
+    };
+
+    // 起動時に自動接続を試行
+    initFirebaseWithConfig(resolveInitialFirebaseConfig());
   </script>
 </body>
 </html>
