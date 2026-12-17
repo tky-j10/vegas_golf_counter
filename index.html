@@ -1479,8 +1479,8 @@
         }
 
         const apiLoaded = await tryLoadViaGitHubApi(forceRefresh);
-        // APIで未取得のチップやローカル/カスタムドメイン環境向けに直接プローブも補完実行
-        if (!apiLoaded || Object.keys(repoChipUrls).length < PHOTO_SHEET_GRID.length) {
+        // GitHub APIで一覧取得できなかった場合（ローカル環境やAPI制限時）のみ直接プローブを実行
+        if (!apiLoaded) {
           await probeDirectChipsFolder(forceRefresh);
         }
 
@@ -3094,3 +3094,23 @@
     // =========================================================================
     // 12. 起動時初期化
     // =========================================================================
+    function initApp() {
+      try {
+        renderAll();
+      } catch (err) {
+        console.error('Initial render error, recovering state:', err);
+        state = createInitialState();
+        saveState();
+        renderAll();
+      }
+      loadChipsFromGitHubFolder(false, false);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
