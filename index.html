@@ -594,18 +594,48 @@
       </div>
 
       <div class="p-4 space-y-3.5 overflow-y-auto">
-        <!-- クラウド接続ステータス＆自分の完全なユーザーID -->
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
+        <!-- クラウド接続ステータス＆名前・ユーザーID連携 -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-extrabold text-slate-700">クラウド接続状態</span>
             <span id="mp-cloud-status" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">初期化中...</span>
           </div>
-          <div class="pt-1 border-t border-slate-200/80">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold text-slate-500">あなたのユーザーID</span>
-              <button type="button" onclick="copyMyUserId()" class="text-[10px] font-extrabold text-[#14532d] hover:underline">IDをコピー</button>
+
+          <!-- 表示名（ユーザーID連携）設定 -->
+          <div class="pt-2 border-t border-slate-200/80 space-y-1.5">
+            <label for="mp-my-name-input" class="block text-[10px] font-extrabold text-slate-700">あなたの名前（ユーザーIDと連携）</label>
+            <div class="flex gap-1.5">
+              <input
+                id="mp-my-name-input"
+                type="text"
+                maxlength="16"
+                placeholder="名前を入力（例：田中）"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();saveMyDisplayName();}"
+                class="flex-1 min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#14532d]"
+              />
+              <button
+                type="button"
+                onclick="saveMyDisplayName()"
+                class="min-h-[38px] px-3.5 rounded-lg bg-[#14532d] hover:bg-[#0f3f22] text-white text-xs font-extrabold shrink-0 active:scale-95 transition"
+              >
+                保存
+              </button>
             </div>
-            <div id="mp-user-id" class="mt-0.5 font-mono text-[11px] font-bold text-slate-800 break-all select-all">未接続</div>
+            <div class="flex items-center gap-1 flex-wrap pt-0.5">
+              <span class="text-[10px] font-bold text-slate-500">プレーヤー名から選択:</span>
+              <div id="mp-player-name-picks" class="flex items-center gap-1 flex-wrap">
+                <!-- JSでプレーヤー名クイック選択ボタンを生成 -->
+              </div>
+            </div>
+          </div>
+
+          <!-- 自分の表示プレビュー：名前（ユーザーID） -->
+          <div class="pt-2 border-t border-slate-200/80">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-slate-500">あなたの表示（名前＋ユーザーID）</span>
+              <button type="button" onclick="copyMyUserId()" class="text-[10px] font-extrabold text-[#14532d] hover:underline">コピー</button>
+            </div>
+            <div id="mp-user-id" class="mt-0.5 text-[11px] font-bold text-slate-800 break-all select-all">未接続</div>
           </div>
         </div>
 
@@ -628,7 +658,7 @@
               <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
               リアルタイム同期中
             </span>
-            <span id="mp-member-count" class="text-[11px] font-extrabold bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded-full">1台参加中</span>
+            <span id="mp-member-count" class="text-[11px] font-extrabold bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded-full">1人参加中</span>
           </div>
 
           <div class="bg-white rounded-xl p-3 border border-emerald-200 text-center space-y-1">
@@ -646,9 +676,9 @@
           </div>
 
           <div class="pt-1 border-t border-emerald-200/70 space-y-1">
-            <div class="text-[10px] font-extrabold text-emerald-900">参加中のユーザーID一覧</div>
-            <div id="mp-members-list" class="max-h-24 overflow-y-auto space-y-1">
-              <!-- JSで完全なuserId一覧を表示 -->
+            <div class="text-[10px] font-extrabold text-emerald-900">参加中のユーザー一覧</div>
+            <div id="mp-members-list" class="max-h-32 overflow-y-auto space-y-1">
+              <!-- JSで 名前（ユーザーID） 一覧を表示 -->
             </div>
           </div>
 
@@ -723,7 +753,6 @@
     // =========================================================================
     const STORAGE_KEY = 'vegas_golf_allin_v1';
     const CHIP_IMAGES_KEY = 'vegas_golf_chip_imgs_v2';
-    const REPO_CHIP_MAP_KEY = 'vegas_golf_repo_chip_map_v1';
 
     // chips/ フォルダ内のファイル名柔軟マッチング用エイリアス
     const CHIP_FILENAME_ALIASES = {
@@ -944,19 +973,52 @@
       };
     }
 
+    function loadLocalStateFallback() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        return normalizeIncomingState(JSON.parse(raw));
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveLocalStateFallback() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
     function saveState() {
+      saveLocalStateFallback();
       if (typeof window.syncStateToCloud === 'function') {
         window.syncStateToCloud();
       }
     }
 
+    function loadLocalChipImages() {
+      try {
+        const raw = localStorage.getItem(CHIP_IMAGES_KEY);
+        return raw ? (JSON.parse(raw) || {}) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
     function saveChipImages(map) {
-      chipImages = map;
+      chipImages = map || {};
+      try {
+        if (Object.keys(chipImages).length === 0) {
+          localStorage.removeItem(CHIP_IMAGES_KEY);
+        } else {
+          localStorage.setItem(CHIP_IMAGES_KEY, JSON.stringify(chipImages));
+        }
+      } catch (e) {}
       return true;
     }
 
-    let state = createInitialState();
-    let chipImages = {};
+    let state = loadLocalStateFallback();
+    let chipImages = loadLocalChipImages();
     let repoChipUrls = {};
     let repoChipMatchedLabels = {};
     let isCheckingRepoChips = false;
@@ -1256,7 +1318,6 @@
         sctx.drawImage(img, 0, 0);
         const imgData = sctx.getImageData(0, 0, W, H).data;
 
-        // 四隅近辺から背景基準色を推定
         let bgR = 250, bgG = 250, bgB = 250;
         const bgSamples = [[2, 2], [W - 3, 2], [2, H - 3], [Math.floor(W * 0.1), H - 3]];
         let sr = 0, sg = 0, sb = 0, sc = 0;
@@ -1300,7 +1361,6 @@
           const padY = Math.floor(cellH * 0.02);
           const boundaryPts = [];
 
-          // 水平スキャンで左右外周エッジを収集
           for (let y = y0 + padY; y <= y1 - padY; y += 2) {
             let leftX = -1, rightX = -1;
             for (let x = x0 + padX; x <= x1 - padX; x++) {
@@ -1315,7 +1375,6 @@
             }
           }
 
-          // 垂直スキャンで上下外周エッジを収集
           for (let x = x0 + padX; x <= x1 - padX; x += 2) {
             let topY = -1, botY = -1;
             for (let y = y0 + padY; y <= y1 - padY; y++) {
@@ -1334,7 +1393,6 @@
           let cy = (y0 + y1) / 2;
           let radius = Math.min(cellW, cellH) * 0.45;
 
-          // Kåsa法による2段階外周円フィッティング（影や外れ値を除去）
           let fit = fitCircleKasa(boundaryPts);
           if (fit && fit.r > Math.min(cellW, cellH) * 0.28 && fit.r < Math.max(cellW, cellH) * 0.55) {
             const inliers = boundaryPts.filter(([px, py]) => {
@@ -1565,12 +1623,10 @@
         }
 
         const apiLoaded = await tryLoadViaGitHubApi(forceRefresh);
-        // GitHub APIで一覧取得できなかった場合（ローカル環境やAPI制限時）のみ直接プローブを実行
         if (!apiLoaded) {
           await probeDirectChipsFolder(forceRefresh);
         }
 
-        // EagleとWorm Burnerが同一デザインの場合の共有フォールバック
         if (repoChipUrls.eagle && !repoChipUrls.wormburner) {
           repoChipUrls.wormburner = repoChipUrls.eagle;
           repoChipMatchedLabels.wormburner = repoChipMatchedLabels.eagle || 'Eagle.png';
@@ -1604,7 +1660,7 @@
         'この端末で「写真を選ぶ」から切り出した画像データを削除し、GitHubの chips フォルダの画像表示に戻しますか？',
         () => {
           sessionHighResPngs = {};
-          chipImages = {};
+          saveChipImages({});
           renderAll();
           showToast('端末内の手動切り出し画像を削除しました');
         },
@@ -1716,8 +1772,8 @@
         const lv = new DataView(localHeader.buffer);
         lv.setUint32(0, 0x04034b50, true);
         lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
-        lv.setUint16(8, 0, true);      // store (no compression)
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
         lv.setUint16(10, 0, true);
         lv.setUint16(12, 0, true);
         lv.setUint32(14, crc, true);
@@ -2114,7 +2170,6 @@
       const idealTotal = N * targetPerPlayer;
       const totalPoolCards = maxAvail.reduce((a, b) => a + b, 0);
 
-      // 各sumについて、枚数がtargetPerPlayerに近い順＋同距離内ランダムに並べるキャッシュ
       const orderedCache = new Map();
       function getOrderedCombos(sumVal) {
         if (orderedCache.has(sumVal)) return orderedCache.get(sumVal);
@@ -2206,7 +2261,6 @@
       distinctVals.forEach(v => shuffleInPlace(buckets.get(v)));
       const maxAvail = distinctVals.map(v => buckets.get(v).length);
 
-      // 同じハンデのプレーヤー間で偏りが出ないよう探索順序をシャッフル
       const playerOrder = players.map((_, idx) => idx);
       shuffleInPlace(playerOrder);
 
@@ -2215,7 +2269,6 @@
       const relH = orderedHandicaps.map(h => h - minH);
       const maxRelH = Math.max(...relH);
 
-      // Stage 1: 全員ピタリ perPlayer 枚ずつで得点・ハンデ差が合うか探索
       let solution = null;
       let exactCountMatched = false;
       if (pool.length >= perPlayer * players.length) {
@@ -2223,13 +2276,11 @@
         if (solution) exactCountMatched = true;
       }
 
-      // Stage 2: 全員最低1枚以上所持しつつ枚数を自動調整してハンデ差を合わせる
       if (!solution && pool.length >= players.length) {
         const maxC2 = Math.min(pool.length, Math.max(perPlayer + 2, maxRelH + 2), 8);
         solution = solveBalancedStage(distinctVals, maxAvail, relH, 1, maxC2, perPlayer);
       }
 
-      // Stage 3: 0枚のプレーヤーも許容して設定ハンデ差の成立を最優先で探索
       if (!solution) {
         const maxC3 = Math.min(pool.length, Math.max(perPlayer + 3, maxRelH + 2), 9);
         solution = solveBalancedStage(distinctVals, maxAvail, relH, 0, maxC3, perPlayer);
@@ -2237,7 +2288,6 @@
 
       if (!solution) return null;
 
-      // シャッフル済みバケットから各プレーヤーへ実際のチップを取り出して割当
       const assignments = {};
       players.forEach(p => { assignments[p.id] = []; });
 
@@ -2616,7 +2666,7 @@
     function changeChipMultiplier(chipId, val) {
       const chip = state.chips.find(c => c.id === chipId);
       if (!chip) return;
-      const maxMult = chip.isWild ? 5 : 5;
+      const maxMult = chip.isWild ? 5 : 3;
       const m = Math.min(maxMult, Math.max(1, parseInt(val, 10) || 1));
       chip.multiplier = m;
       saveState();
@@ -2711,6 +2761,9 @@
       renderPlayTab(roundStats);
       renderSettleTab(roundStats);
       renderSettingsTab();
+      if (typeof window.refreshMultiplayerPlayerPicks === 'function') {
+        window.refreshMultiplayerPlayerPicks();
+      }
     }
 
     function renderScoreboard(roundStats) {
@@ -2750,7 +2803,7 @@
       }).join('');
     }
 
-    function renderPlayTab(roundStats = null) {
+    function renderPlayTab() {
       const logEl = document.getElementById('recent-log-text');
       if (logEl) logEl.textContent = state.lastLog || 'チップをタップして所持者を変更できます';
 
@@ -2940,10 +2993,8 @@
     }
 
     function renderSettingsTab() {
-      // 開閉状態をDOMへ反映
       applySettingsAccordionDOM();
 
-      // サマリーバッジの更新
       const summaryPlayersEl = document.getElementById('summary-players');
       if (summaryPlayersEl) summaryPlayersEl.textContent = `${state.players.length}人`;
 
@@ -2968,7 +3019,6 @@
         drawCountEl.textContent = `${drawPoolChips.length}/${enabledChips.length}枚対象`;
       }
 
-      // プレーヤー一覧
       const addBtn = document.getElementById('btn-add-player');
       if (addBtn) {
         addBtn.disabled = state.players.length >= 4;
@@ -2989,7 +3039,6 @@
         `).join('');
       }
 
-      // ハンデ設定リスト
       const handicapListEl = document.getElementById('settings-handicap-list');
       if (handicapListEl) {
         const targetPtsMap = getHandicapTargetPointsMap();
@@ -3018,7 +3067,6 @@
         }).join('');
       }
 
-      // 配布対象チップ個別チェックリスト（現在使用ONのチップを表示）
       const drawChipsListEl = document.getElementById('settings-draw-chips-list');
       if (drawChipsListEl) {
         if (enabledChips.length === 0) {
@@ -3048,20 +3096,17 @@
         }
       }
 
-      // レート設定
       const multInput = document.getElementById('setting-unit-mult');
       const labelInput = document.getElementById('setting-unit-label');
       if (multInput && document.activeElement !== multInput) multInput.value = state.unitMultiplier || 1;
       if (labelInput && document.activeElement !== labelInput) labelInput.value = state.unitLabel || 'pt';
 
-      // 有効チップ枚数
       const enabledCount = enabledChips.length;
       const countEl = document.getElementById('enabled-chip-count');
       if (countEl) countEl.textContent = `${enabledCount}枚ON`;
       const summaryPresetEl = document.getElementById('summary-preset');
       if (summaryPresetEl) summaryPresetEl.textContent = `${enabledCount}枚使用中`;
 
-      // チップ個別設定一覧（ON/OFF・倍率・Wild Card編集）
       const chipsListEl = document.getElementById('settings-chips-list');
       if (chipsListEl) {
         chipsListEl.innerHTML = state.chips.map(chip => {
@@ -3201,75 +3246,120 @@
   <!-- ==================== マルチプレイ（Firebase Realtime Firestore Sync） ==================== -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ★ GitHub Pages等で公開して全員設定不要で使う場合は、Firebaseコンソールの設定をここに貼り付けてください
-    // 例: const GITHUB_FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
-    const GITHUB_FIREBASE_CONFIG = {apiKey: "AIzaSyBavyeAnVWRYXf5xWfu5SKecLBrXyqJ4EU",
-  authDomain: "vegas-golf-43e86.firebaseapp.com",
-  projectId: "vegas-golf-43e86",
-  storageBucket: "vegas-golf-43e86.firebasestorage.app",
-  messagingSenderId: "631071745990",
-  appId: "1:631071745990:web:369f857b9d5f271a8934c7"};
+    // GitHub Pages マルチプレイ用 Firebase 設定（vegas-golf-43e86）
+    const GITHUB_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBavyeAnVWRYXf5xWfu5SKecLBrXyqJ4EU",
+      authDomain: "vegas-golf-43e86.firebaseapp.com",
+      projectId: "vegas-golf-43e86",
+      storageBucket: "vegas-golf-43e86.firebasestorage.app",
+      messagingSenderId: "631071745990",
+      appId: "1:631071745990:web:369f857b9d5f271a8934c7"
+    };
 
     const appId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'vegas-golf-allin';
+    const CUSTOM_FB_CONFIG_KEY = 'vegas_golf_custom_fb_config_v1';
+    const DISPLAY_NAME_KEY = 'vegas_golf_display_name_v1';
 
     let fbApp = null;
     let db = null;
     let auth = null;
     let currentUser = null;
+    let cloudErrorMsg = '';
+    let myDisplayName = '';
+    try {
+      myDisplayName = (localStorage.getItem(DISPLAY_NAME_KEY) || '').trim();
+    } catch (e) {}
+
     let activeRoomCode = null;
     let roomUnsubscribe = null;
     let soloUnsubscribe = null;
     let lastLocalMutationId = null;
     let activeMembers = [];
+    let activeMemberNames = {};
     let isApplyingRemote = false;
 
+    function formatNameWithUserIdText(name, uid) {
+      const cleanName = String(name || '').trim();
+      return cleanName ? `${cleanName}（${uid}）` : `名前未設定（${uid}）`;
+    }
+
+    function formatNameWithUserIdHtml(name, uid) {
+      const cleanName = String(name || '').trim();
+      if (cleanName) {
+        return `<span class="font-extrabold text-slate-900">${escapeHtml(cleanName)}</span><span class="font-mono text-[10px] font-bold text-slate-500">（${escapeHtml(uid)}）</span>`;
+      }
+      return `<span class="font-bold text-slate-400">名前未設定</span><span class="font-mono text-[10px] font-bold text-slate-500">（${escapeHtml(uid)}）</span>`;
+    }
+
     function normalizeRoomCode(raw) {
-      return String(raw || '')
-        .normalize('NFKC')
+      if (!raw) return '';
+      return String(raw)
+        .trim()
         .toUpperCase()
-        .replace(/[^A-Z0-9]/g, '')
+        .replace(/[^A-Z0-9_-]/g, '')
         .slice(0, 12);
     }
 
     function generateRandomRoomCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const digits = '23456789';
       let code = 'VG';
       for (let i = 0; i < 4; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
+        code += digits.charAt(Math.floor(Math.random() * digits.length));
       }
       return code;
     }
 
     function copyTextSafe(text, successMsg) {
-      if (typeof fallbackCopyText === 'function') {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast(successMsg);
-        } catch (e) {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => showToast('コピーに失敗しました'));
-          } else {
-            showToast('コピーに失敗しました');
-          }
-        }
-        ta.remove();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => {
+            fallbackCopyText(text);
+            showToast(successMsg);
+          });
+      } else {
+        fallbackCopyText(text);
+        showToast(successMsg);
       }
     }
 
+    function getRoomDocRef(code) {
+      if (!db || !code) return null;
+      return doc(db, 'artifacts', appId, 'public', 'data', 'vegas_rooms', code);
+    }
+
+    function getSoloDocRef() {
+      if (!db || !currentUser) return null;
+      return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'vegas_solo', 'current');
+    }
+
+    function getProfileDocRef() {
+      if (!db || !currentUser) return null;
+      return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'vegas_profile', 'main');
+    }
+
     function updateMultiplayerUI() {
-      const headerBtn = document.getElementById('btn-multiplayer');
+      const isReady = Boolean(db && currentUser);
+
+      // ヘッダー右上の共有ボタン表示
       const headerDot = document.getElementById('mp-header-dot');
       const headerLabel = document.getElementById('mp-header-label');
+      const headerBtn = document.getElementById('btn-multiplayer');
+      if (headerDot && headerLabel && headerBtn) {
+        if (isReady && activeRoomCode) {
+          headerDot.textContent = '🟢';
+          headerLabel.textContent = activeRoomCode;
+          headerBtn.className = 'min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-400/30 hover:bg-emerald-400/40 active:scale-95 text-white text-xs font-extrabold border border-emerald-200/70 transition flex items-center gap-1';
+        } else {
+          headerDot.textContent = '🌐';
+          headerLabel.textContent = '共有';
+          headerBtn.className = 'min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 text-white text-xs font-extrabold border border-emerald-300/40 transition flex items-center gap-1';
+        }
+      }
+
       const cloudStatus = document.getElementById('mp-cloud-status');
       const userIdEl = document.getElementById('mp-user-id');
       const setupBox = document.getElementById('mp-firebase-setup-box');
@@ -3279,26 +3369,13 @@
       const memberCountEl = document.getElementById('mp-member-count');
       const membersListEl = document.getElementById('mp-members-list');
 
-      const isReady = Boolean(db && currentUser);
-
-      // ヘッダーボタン表示
-      if (headerBtn && headerDot && headerLabel) {
-        if (activeRoomCode) {
-          headerBtn.className = 'min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black shadow-sm active:scale-95 transition flex items-center gap-1';
-          headerDot.textContent = '🟢';
-          headerLabel.textContent = activeRoomCode;
-        } else {
-          headerBtn.className = 'min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 active:scale-95 text-white text-xs font-extrabold border border-emerald-300/40 transition flex items-center gap-1';
-          headerDot.textContent = '🌐';
-          headerLabel.textContent = '共有';
-        }
-      }
-
-      // クラウド接続バッジ＆完全なuserId表示
       if (cloudStatus) {
         if (isReady) {
           cloudStatus.textContent = activeRoomCode ? `ルーム同期中 (${activeRoomCode})` : '接続OK（スタンバイ）';
           cloudStatus.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900';
+        } else if (cloudErrorMsg) {
+          cloudStatus.textContent = cloudErrorMsg;
+          cloudStatus.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
         } else if (!fbApp) {
           cloudStatus.textContent = 'Firebase設定待ち';
           cloudStatus.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
@@ -3308,12 +3385,39 @@
         }
       }
 
+      const nameInput = document.getElementById('mp-my-name-input');
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = myDisplayName || '';
+      }
+
+      const picksEl = document.getElementById('mp-player-name-picks');
+      if (picksEl && state && Array.isArray(state.players)) {
+        picksEl.innerHTML = state.players.map((p, idx) => {
+          const isSelected = Boolean(myDisplayName && myDisplayName === p.name);
+          return `
+            <button
+              type="button"
+              onclick="selectPlayerNameByIndex(${idx})"
+              class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border transition active:scale-95 ${
+                isSelected
+                  ? 'bg-[#14532d] text-white border-[#14532d]'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+              }"
+            >
+              ${escapeHtml(p.name)}
+            </button>
+          `;
+        }).join('');
+      }
+
       if (userIdEl) {
-        userIdEl.textContent = currentUser ? currentUser.uid : '未接続';
+        userIdEl.innerHTML = currentUser
+          ? formatNameWithUserIdHtml(myDisplayName, currentUser.uid)
+          : '未接続';
       }
 
       if (setupBox) {
-        setupBox.classList.toggle('hidden', Boolean(fbApp));
+        setupBox.classList.toggle('hidden', Boolean(fbApp) && !cloudErrorMsg);
       }
 
       if (activeBox && joinCreateBox) {
@@ -3334,10 +3438,11 @@
       if (membersListEl) {
         const list = activeMembers.length > 0 ? activeMembers : (currentUser ? [currentUser.uid] : []);
         membersListEl.innerHTML = list.map(uid => {
-          const isMe = currentUser && uid === currentUser.uid;
+          const isMe = Boolean(currentUser && uid === currentUser.uid);
+          const memberName = (isMe && myDisplayName) ? myDisplayName : (activeMemberNames[uid] || '');
           return `
-            <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1 border border-emerald-200">
-              <span class="font-mono text-[10px] font-bold text-slate-700 break-all">${escapeHtml(uid)}</span>
+            <div class="flex items-center justify-between gap-2 bg-white rounded-lg px-2.5 py-1.5 border border-emerald-200">
+              <div class="text-[11px] leading-snug break-all">${formatNameWithUserIdHtml(memberName, uid)}</div>
               ${isMe ? '<span class="shrink-0 text-[9px] font-extrabold bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded">あなた</span>' : ''}
             </div>
           `;
@@ -3345,74 +3450,105 @@
       }
     }
 
-    function resolveInitialFirebaseConfig() {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        } catch (e) {
-          console.error('Firebase config parse error:', e);
-        }
+    window.refreshMultiplayerPlayerPicks = updateMultiplayerUI;
+
+    async function loadMyUserProfile() {
+      if (!db || !currentUser) return;
+      if (!myDisplayName && currentUser.displayName) {
+        myDisplayName = String(currentUser.displayName).trim();
       }
-      if (GITHUB_FIREBASE_CONFIG && typeof GITHUB_FIREBASE_CONFIG === 'object') {
+      try {
+        const profRef = getProfileDocRef();
+        if (!profRef) return;
+        const snap = await getDoc(profRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && typeof data.displayName === 'string' && data.displayName.trim()) {
+            myDisplayName = data.displayName.trim();
+            try { localStorage.setItem(DISPLAY_NAME_KEY, myDisplayName); } catch (e) {}
+          }
+        } else if (myDisplayName) {
+          await setDoc(profRef, {
+            displayName: myDisplayName,
+            userId: currentUser.uid,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+      } catch (e) {
+        console.warn('Profile load warning:', e);
+      }
+      updateMultiplayerUI();
+    }
+
+    async function saveMyDisplayNameInternal(rawName) {
+      const cleanName = String(rawName || '').trim().slice(0, 16);
+      myDisplayName = cleanName;
+      try {
+        if (cleanName) {
+          localStorage.setItem(DISPLAY_NAME_KEY, cleanName);
+        } else {
+          localStorage.removeItem(DISPLAY_NAME_KEY);
+        }
+      } catch (e) {}
+      updateMultiplayerUI();
+
+      if (!db || !currentUser) {
+        showToast(cleanName ? `名前を「${cleanName}」に保存しました` : '名前をクリアしました');
+        return;
+      }
+
+      try {
+        await updateProfile(currentUser, { displayName: cleanName }).catch(() => {});
+        const profRef = getProfileDocRef();
+        if (profRef) {
+          await setDoc(profRef, {
+            displayName: cleanName,
+            userId: currentUser.uid,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+        if (activeRoomCode) {
+          activeMemberNames = { ...activeMemberNames, [currentUser.uid]: cleanName };
+          const roomRef = getRoomDocRef(activeRoomCode);
+          if (roomRef) {
+            await setDoc(roomRef, {
+              memberNames: { [currentUser.uid]: cleanName }
+            }, { merge: true });
+          }
+        }
+        updateMultiplayerUI();
+        showToast(cleanName ? `名前を「${cleanName}」に設定しました` : '名前の設定をクリアしました');
+      } catch (err) {
+        console.error('Profile save error:', err);
+        showToast('名前のクラウド保存に失敗しました');
+      }
+    }
+
+    function resolveInitialFirebaseConfig() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          return typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+        }
+      } catch (e) {}
+
+      try {
+        const saved = localStorage.getItem(CUSTOM_FB_CONFIG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (e) {}
+
+      if (GITHUB_FIREBASE_CONFIG && GITHUB_FIREBASE_CONFIG.apiKey && GITHUB_FIREBASE_CONFIG.projectId) {
         return GITHUB_FIREBASE_CONFIG;
       }
       return null;
     }
 
-    async function initFirebaseWithConfig(configObj) {
-      if (!configObj) {
-        updateMultiplayerUI();
-        return false;
-      }
-      try {
-        fbApp = getApps().length > 0 ? getApps()[0] : initializeApp(configObj);
-        auth = getAuth(fbApp);
-        db = getFirestore(fbApp);
-
-        // RULE 3: 必ずクエリ前に認証を完了させる
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        currentUser = auth.currentUser;
-        onAuthStateChanged(auth, (u) => {
-          currentUser = u;
-          updateMultiplayerUI();
-        });
-
-        updateMultiplayerUI();
-
-        // URLパラメータ ?room=XXXX があれば自動参加、なければソロ保存データを復元
-        const params = new URLSearchParams(window.location.search);
-        const urlRoom = normalizeRoomCode(params.get('room'));
-        if (urlRoom) {
-          await connectToRoom(urlRoom, false);
-        } else {
-          startSoloCloudSync();
-        }
-        return true;
-      } catch (err) {
-        console.error('Firebase initialization failed:', err);
-        showToast('クラウド接続に失敗しました。設定を確認してください');
-        updateMultiplayerUI();
-        return false;
-      }
-    }
-
-    function getSoloDocRef() {
-      if (!db || !currentUser) return null;
-      return doc(db, 'artifacts', appId, 'users', currentUser.uid, 'vegas_solo', 'current');
-    }
-
-    function getRoomDocRef(roomCode) {
-      if (!db || !currentUser || !roomCode) return null;
-      return doc(db, 'artifacts', appId, 'public', 'data', 'vegas_rooms', roomCode);
-    }
-
     function startSoloCloudSync() {
-      if (!currentUser || !db || activeRoomCode) return;
+      if (!db || !currentUser || activeRoomCode) return;
       if (soloUnsubscribe) {
         soloUnsubscribe();
         soloUnsubscribe = null;
@@ -3423,7 +3559,8 @@
       soloUnsubscribe = onSnapshot(
         soloRef,
         (snap) => {
-          if (activeRoomCode || !snap.exists()) return;
+          if (activeRoomCode) return;
+          if (!snap.exists()) return;
           const data = snap.data();
           if (!data || !data.stateJson) return;
           if (data.mutationId && data.mutationId === lastLocalMutationId) return;
@@ -3431,24 +3568,24 @@
             const parsed = JSON.parse(data.stateJson);
             isApplyingRemote = true;
             state = normalizeIncomingState(parsed);
+            saveLocalStateFallback();
             renderAll();
           } catch (e) {
-            console.warn('Solo state parse error:', e);
+            console.warn('Solo state parse warning:', e);
           } finally {
             isApplyingRemote = false;
           }
         },
         (err) => {
-          console.error('Solo snapshot error:', err);
+          console.warn('Solo cloud listener warning:', err);
         }
       );
     }
 
     async function pushCurrentStateToCloud() {
-      if (!currentUser || !db || isApplyingRemote) return;
-      const mutationId = `${currentUser.uid}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      if (isApplyingRemote || !db || !currentUser) return;
+      const mutationId = `${currentUser.uid}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       lastLocalMutationId = mutationId;
-
       const payloadJson = JSON.stringify(state);
 
       try {
@@ -3457,14 +3594,17 @@
           if (!roomRef) return;
           const membersSet = new Set([...activeMembers, currentUser.uid]);
           activeMembers = Array.from(membersSet);
+          activeMemberNames = { ...activeMemberNames, [currentUser.uid]: myDisplayName || '' };
           await setDoc(roomRef, {
             roomCode: activeRoomCode,
             stateJson: payloadJson,
             mutationId,
             updatedBy: currentUser.uid,
+            updatedByName: myDisplayName || '',
             updatedAt: Date.now(),
             lastLog: state.lastLog || '',
-            members: activeMembers
+            members: activeMembers,
+            memberNames: { [currentUser.uid]: myDisplayName || '' }
           }, { merge: true });
         } else {
           const soloRef = getSoloDocRef();
@@ -3476,30 +3616,28 @@
           }, { merge: true });
         }
       } catch (err) {
-        console.error('Cloud save error:', err);
+        console.error('Cloud sync push error:', err);
       }
     }
 
-    async function connectToRoom(code, isCreatingNew = false) {
-      if (!currentUser || !db) {
-        showToast('クラウド接続が完了していません');
-        return;
+    async function connectToRoom(rawCode, isCreatingNew = false) {
+      const cleanCode = normalizeRoomCode(rawCode);
+      if (!cleanCode) {
+        showToast('有効なゲームコードを入力してください（半角英数字）');
+        return false;
       }
-      const cleanCode = normalizeRoomCode(code);
-      if (cleanCode.length < 3) {
-        showToast('3文字以上の英数字コードを入力してください');
-        return;
+      if (!db || !currentUser) {
+        showToast('クラウド接続が完了していません。少し待ってから再度お試しください');
+        return false;
       }
-
-      const roomRef = getRoomDocRef(cleanCode);
-      if (!roomRef) return;
 
       try {
+        const roomRef = getRoomDocRef(cleanCode);
         const existingSnap = await getDoc(roomRef);
 
-        if (!existingSnap.exists() && !isCreatingNew) {
-          // まだ存在しないコードに参加しようとした場合は現在の状態で新規作成して入室
-          isCreatingNew = true;
+        if (!isCreatingNew && !existingSnap.exists()) {
+          showToast(`ルーム「${cleanCode}」が見つかりません。コードをご確認いただくか新規作成してください`);
+          return false;
         }
 
         if (soloUnsubscribe) {
@@ -3515,6 +3653,7 @@
 
         if (isCreatingNew || !existingSnap.exists()) {
           activeMembers = [currentUser.uid];
+          activeMemberNames = { [currentUser.uid]: myDisplayName || '' };
           const mutationId = `${currentUser.uid}_${Date.now()}`;
           lastLocalMutationId = mutationId;
           await setDoc(roomRef, {
@@ -3522,40 +3661,49 @@
             stateJson: JSON.stringify(state),
             mutationId,
             updatedBy: currentUser.uid,
+            updatedByName: myDisplayName || '',
             updatedAt: Date.now(),
             lastLog: state.lastLog || 'ルームを作成しました',
-            members: activeMembers
+            members: activeMembers,
+            memberNames: activeMemberNames
           });
         } else {
           const existingData = existingSnap.data() || {};
           const prevMembers = Array.isArray(existingData.members) ? existingData.members : [];
           activeMembers = Array.from(new Set([...prevMembers, currentUser.uid]));
+          const prevNames = (existingData.memberNames && typeof existingData.memberNames === 'object')
+            ? existingData.memberNames
+            : {};
+          activeMemberNames = { ...prevNames, [currentUser.uid]: myDisplayName || prevNames[currentUser.uid] || '' };
           if (existingData.stateJson) {
             try {
               isApplyingRemote = true;
               state = normalizeIncomingState(JSON.parse(existingData.stateJson));
+              saveLocalStateFallback();
               renderAll();
             } finally {
               isApplyingRemote = false;
             }
           }
-          await setDoc(roomRef, { members: activeMembers }, { merge: true });
+          await setDoc(roomRef, {
+            members: activeMembers,
+            memberNames: { [currentUser.uid]: myDisplayName || '' }
+          }, { merge: true });
         }
 
-        // URLクエリを更新（リロードやURL共有に便利）
+        // URLクエリを更新（リロードや招待URL共有に便利）
         try {
           const nextUrl = new URL(window.location.href);
           nextUrl.searchParams.set('room', cleanCode);
           window.history.replaceState({}, '', nextUrl.toString());
         } catch (e) {}
 
-        // リアルタイム監視開始（エラーコールバック必須）
+        // リアルタイム監視開始
         roomUnsubscribe = onSnapshot(
           roomRef,
           (snap) => {
             if (!snap.exists()) return;
-            const data = snap.data();
-            if (!data) return;
+            const data = snap.data() || {};
 
             if (Array.isArray(data.members)) {
               activeMembers = data.members;
@@ -3563,6 +3711,14 @@
                 activeMembers = [...activeMembers, currentUser.uid];
                 setDoc(roomRef, { members: activeMembers }, { merge: true }).catch(() => {});
               }
+            }
+
+            if (data.memberNames && typeof data.memberNames === 'object') {
+              activeMemberNames = { ...data.memberNames };
+            }
+            if (currentUser && myDisplayName && activeMemberNames[currentUser.uid] !== myDisplayName) {
+              activeMemberNames[currentUser.uid] = myDisplayName;
+              setDoc(roomRef, { memberNames: { [currentUser.uid]: myDisplayName } }, { merge: true }).catch(() => {});
             }
 
             updateMultiplayerUI();
@@ -3577,9 +3733,11 @@
                 const parsed = JSON.parse(data.stateJson);
                 isApplyingRemote = true;
                 state = normalizeIncomingState(parsed);
+                saveLocalStateFallback();
                 renderAll();
                 if (state.lastLog && state.lastLog !== prevLog) {
-                  showToast(`🔄 ${state.lastLog}`);
+                  const actor = data.updatedByName ? `[${data.updatedByName}] ` : '';
+                  showToast(`🔄 ${actor}${state.lastLog}`);
                 }
               } catch (e) {
                 console.error('Room state parse error:', e);
@@ -3589,23 +3747,75 @@
             }
           },
           (err) => {
-            console.error('Room onSnapshot error:', err);
-            showToast('ルーム同期中に通信エラーが発生しました');
+            console.error('Room snapshot error:', err);
+            showToast('ルームのリアルタイム同期でエラーが発生しました');
           }
         );
 
         updateMultiplayerUI();
-        showToast(`🌐 ルーム「${cleanCode}」に接続しました！`);
+        showToast(isCreatingNew ? `ルーム「${cleanCode}」を作成しました！` : `ルーム「${cleanCode}」に参加しました！`);
+        return true;
       } catch (err) {
-        console.error('Join/Create room error:', err);
-        showToast('ルームへの接続に失敗しました');
+        console.error('Connect room error:', err);
+        showToast('ルームへの接続に失敗しました。Firestoreルール等をご確認ください');
+        return false;
       }
     }
 
-    // グローバル公開API
-    window.syncStateToCloud = () => {
-      pushCurrentStateToCloud();
-    };
+    async function initFirebaseConnection(configObj) {
+      if (!configObj || !configObj.apiKey || !configObj.projectId) {
+        updateMultiplayerUI();
+        return false;
+      }
+
+      try {
+        cloudErrorMsg = '';
+        const existingApps = getApps();
+        const appName = `vegas_app_${existingApps.length}`;
+        fbApp = existingApps.length === 0
+          ? initializeApp(configObj)
+          : initializeApp(configObj, appName);
+        db = getFirestore(fbApp);
+        auth = getAuth(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          try {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } catch (tokenErr) {
+            await signInAnonymously(auth);
+          }
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        onAuthStateChanged(auth, (u) => {
+          currentUser = u;
+          updateMultiplayerUI();
+        });
+
+        await loadMyUserProfile();
+        updateMultiplayerUI();
+
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = normalizeRoomCode(params.get('room'));
+        if (urlRoom) {
+          const joined = await connectToRoom(urlRoom, false);
+          if (!joined) startSoloCloudSync();
+        } else {
+          startSoloCloudSync();
+        }
+        return true;
+      } catch (err) {
+        console.error('Firebase connection error:', err);
+        cloudErrorMsg = 'クラウド接続失敗';
+        updateMultiplayerUI();
+        return false;
+      }
+    }
+
+    // グローバル公開関数（HTMLのonclick等から呼び出し）
+    window.syncStateToCloud = pushCurrentStateToCloud;
 
     window.openMultiplayerModal = () => {
       updateMultiplayerUI();
@@ -3618,21 +3828,21 @@
 
     window.createMultiplayerRoom = async () => {
       const inp = document.getElementById('mp-create-code-input');
-      const customCode = normalizeRoomCode(inp ? inp.value : '');
-      const code = customCode.length >= 3 ? customCode : generateRandomRoomCode();
-      await connectToRoom(code, true);
-      if (inp) inp.value = '';
+      const customCode = inp ? normalizeRoomCode(inp.value) : '';
+      const targetCode = customCode || generateRandomRoomCode();
+      const ok = await connectToRoom(targetCode, true);
+      if (ok && inp) inp.value = '';
     };
 
     window.joinMultiplayerRoom = async () => {
       const inp = document.getElementById('mp-join-code-input');
-      const code = normalizeRoomCode(inp ? inp.value : '');
-      if (code.length < 3) {
-        showToast('参加するゲームコード（3文字以上）を入力してください');
+      const code = inp ? normalizeRoomCode(inp.value) : '';
+      if (!code) {
+        showToast('参加するゲームコードを入力してください');
         return;
       }
-      await connectToRoom(code, false);
-      if (inp) inp.value = '';
+      const ok = await connectToRoom(code, false);
+      if (ok && inp) inp.value = '';
     };
 
     window.leaveMultiplayerRoom = () => {
@@ -3643,6 +3853,7 @@
       const prevCode = activeRoomCode;
       activeRoomCode = null;
       activeMembers = [];
+      activeMemberNames = {};
       try {
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.delete('room');
@@ -3654,6 +3865,19 @@
       showToast(`ルーム「${prevCode || ''}」から退出しました`);
     };
 
+    window.saveMyDisplayName = async () => {
+      const inp = document.getElementById('mp-my-name-input');
+      await saveMyDisplayNameInternal(inp ? inp.value : '');
+    };
+
+    window.selectPlayerNameByIndex = async (idx) => {
+      if (!state || !Array.isArray(state.players) || !state.players[idx]) return;
+      const pickedName = state.players[idx].name;
+      const inp = document.getElementById('mp-my-name-input');
+      if (inp) inp.value = pickedName;
+      await saveMyDisplayNameInternal(pickedName);
+    };
+
     window.copyRoomCodeOnly = () => {
       if (!activeRoomCode) return;
       copyTextSafe(activeRoomCode, `ゲームコード「${activeRoomCode}」をコピーしました`);
@@ -3661,14 +3885,13 @@
 
     window.copyRoomInviteUrl = () => {
       if (!activeRoomCode) return;
-      let inviteUrl = window.location.href;
       try {
-        const u = new URL(window.location.href);
-        u.searchParams.set('room', activeRoomCode);
-        inviteUrl = u.toString();
-      } catch (e) {}
-      const text = `⛳ Vegas Golf リアルタイム共有ルーム\nゲームコード：${activeRoomCode}\n参加URL：${inviteUrl}`;
-      copyTextSafe(text, 'LINE共有用の招待URL＆コードをコピーしました！');
+        const inviteUrl = new URL(window.location.href);
+        inviteUrl.searchParams.set('room', activeRoomCode);
+        copyTextSafe(inviteUrl.toString(), '招待URLをコピーしました！LINEで共有できます');
+      } catch (e) {
+        copyTextSafe(activeRoomCode, `ゲームコード「${activeRoomCode}」をコピーしました`);
+      }
     };
 
     window.copyMyUserId = () => {
@@ -3676,39 +3899,45 @@
         showToast('まだユーザーIDが発行されていません');
         return;
       }
-      copyTextSafe(currentUser.uid, 'ユーザーIDをコピーしました');
+      const formatted = formatNameWithUserIdText(myDisplayName, currentUser.uid);
+      copyTextSafe(formatted, '名前（ユーザーID）をコピーしました');
     };
 
     window.applyCustomFirebaseConfig = async () => {
-      const box = document.getElementById('mp-firebase-config-input');
-      const raw = String(box ? box.value : '').trim();
-      if (!raw) {
+      const ta = document.getElementById('mp-firebase-config-input');
+      if (!ta || !ta.value.trim()) {
         showToast('Firebaseの設定JSONを入力してください');
         return;
       }
       try {
-        // firebaseConfig = { ... } のようなJSコード貼り付けにも柔軟対応
-        const jsonLike = raw
-          .replace(/^[^{]*/, '')
-          .replace(/[^}]*$/, '')
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"')
-          .replace(/,\s*}/g, '}');
-        const parsed = JSON.parse(jsonLike);
+        const rawText = ta.value.trim();
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Invalid JSON');
+        const cleaned = jsonMatch[0]
+          .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+          .replace(/,\s*\}/g, '}');
+        const parsed = JSON.parse(cleaned);
         if (!parsed.apiKey || !parsed.projectId) {
-          showToast('apiKey または projectId が見つかりません');
+          showToast('apiKey と projectId が含まれる設定を入力してください');
           return;
         }
-        const ok = await initFirebaseWithConfig(parsed);
-        if (ok) showToast('クラウド接続に成功しました！ルームを作成できます');
-      } catch (e) {
-        console.error('Config parse error:', e);
-        showToast('設定の形式が正しくありません。JSON形式で貼り付けてください');
+        try {
+          localStorage.setItem(CUSTOM_FB_CONFIG_KEY, JSON.stringify(parsed));
+        } catch (e) {}
+        const ok = await initFirebaseConnection(parsed);
+        if (ok) {
+          showToast('Firebaseへ接続しました！');
+        } else {
+          showToast('接続に失敗しました。匿名認証の設定等をご確認ください');
+        }
+      } catch (err) {
+        showToast('設定JSONの形式が正しくありません');
       }
     };
 
-    // 起動時に自動接続を試行
-    initFirebaseWithConfig(resolveInitialFirebaseConfig());
+    // 起動時にFirebase接続を開始
+    const initialConfig = resolveInitialFirebaseConfig();
+    initFirebaseConnection(initialConfig);
   </script>
 </body>
 </html>
